@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"uv run --no-sync uvicorn backend.app.main:app --reload --port 8000\" \"npm run dev -w frontend -- --host 127.0.0.1 --port 5173\"",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "uv run --no-sync python -m pytest backend/tests -q && npm run test -w frontend",
+    "test:e2e": "playwright test",
+    "check": "npm test",
+    "seed": "uv run --no-sync python -m backend.app.seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "concurrently": "^9.2.1"
+  }
+}

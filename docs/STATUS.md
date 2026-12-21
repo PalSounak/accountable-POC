@@ -1,1 +1,26 @@
-The project has not yet started.
+The project has not yet started building.
+
+The MVP intent is clarified and the design specification is complete.
+
+Three standalone dashboard and pipeline mockup alternatives are in `docs/mockups/`, each with Dashboard and Pipeline views and Playwright screenshots beside the HTML.
+
+The MVP plan is archived at `docs/changes/mvp/plan.md`.
+The plan has been audited against the complete MVP specification and expanded with the target folder structure, documentation conventions, resource coverage, verification matrix, and unit/end-to-end proof.
+
+## Implementation status
+
+### Completed
+
+- Documentation: MVP intent and implementation plan are archived under `docs/changes/mvp/`; `docs/spec.md` is the product-wide source of truth.
+- Phase 1: project foundation, FastAPI/SQLite schema, sample data, reset command, and npm workspace commands.
+- Phase 2: organizations, contacts, deals, activities, dashboard aggregates, structured delete conflicts, relationship validation, stage moves, and stage-change timeline entries.
+- Phase 3: fixed sidebar, dashboard and record screens, organization/contact/deal tables, add/edit forms, detail views, timelines, confirmations, and brand-aligned desktop layouts.
+- Phase 4: 12-month dashboard charts, pipeline funnel, follow-up cards, and a six-column draggable pipeline with explicit move controls.
+- Phase 5: focused backend and frontend unit tests plus initial Playwright Chrome end-to-end coverage.
+- Responsive layouts from 320 px phones through large desktop displays, with a fixed bottom navigation at 900 px and below, fluid dashboard grids, and local table/pipeline scrolling. Dashboard overflow and navigation layouts are covered at phone, tablet, breakpoint, and desktop widths.
+
+### Running the MVP
+
+- `npm run dev` starts the FastAPI backend and Vite frontend together.
+- `npm test` runs backend pytest, frontend Vitest, and Playwright browser tests.
+- `npm run seed` resets the local development database to the sample data.

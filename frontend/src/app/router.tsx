@@ -12,7 +12,10 @@ export default function AppRoutes() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/organizations" element={<Organizations />} />
-      <Route path="/organizations/:id" element={<Detail kind="organization" />} />
+      <Route
+        path="/organizations/:id"
+        element={<Detail kind="organization" />}
+      />
       <Route path="/contacts" element={<Contacts />} />
       <Route path="/contacts/:id" element={<Detail kind="contact" />} />
       <Route path="/deals" element={<Deals />} />

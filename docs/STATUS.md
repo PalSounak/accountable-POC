@@ -12,6 +12,8 @@ The plan has been audited against the complete MVP specification and expanded wi
 ### Completed
 
 - Documentation: MVP intent and implementation plan are archived under `docs/changes/mvp/`; `docs/spec.md` is the product-wide source of truth.
+- Documentation: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` includes standards in its review passes.
+- Project checks: `npm run check` runs frontend formatting, lint and type checks, backend Ruff and ty checks, Gitleaks, unit tests, and end-to-end tests; `npm run check:quick` omits end-to-end tests.
 - Phase 1: project foundation, FastAPI/SQLite schema, sample data, reset command, and npm workspace commands.
 - Phase 2: organizations, contacts, deals, activities, dashboard aggregates, structured delete conflicts, relationship validation, stage moves, and stage-change timeline entries.
 - Phase 3: fixed sidebar, dashboard and record screens, organization/contact/deal tables, add/edit forms, detail views, timelines, confirmations, and brand-aligned desktop layouts.

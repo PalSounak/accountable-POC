@@ -1,12 +1,12 @@
 import os
 import tempfile
-from pathlib import Path
 
-_test_database = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-_test_database.close()
-os.environ["ACCOUNTABLE_TEST_DATABASE"] = _test_database.name
+with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as test_database:
+    test_database_path = test_database.name
+os.environ["ACCOUNTABLE_TEST_DATABASE"] = test_database_path
 
 import pytest
+
 from backend.app.database import engine
 from backend.app.models import metadata
 

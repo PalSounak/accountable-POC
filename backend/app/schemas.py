@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import Literal
+
 from pydantic import BaseModel, Field, validator
 
 Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]

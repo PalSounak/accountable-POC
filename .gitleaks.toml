@@ -1,0 +1,17 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow local environment files and generated dependency/test artifacts"
+paths = [
+  '''^\.env$''',
+  '''(^|/)\.git/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)\.pytest_cache/''',
+  '''(^|/)\.ruff_cache/''',
+  '''(^|/)\.playwright-mcp/''',
+  '''(^|/)test-results/''',
+  '''(^|/)(dist|dist-ssr|build|\.vite|\.cache)/''',
+]

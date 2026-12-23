@@ -1,7 +1,9 @@
 import os
 from pathlib import Path
+from typing import Any
 
-from sqlalchemy import create_engine, event, Engine
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.engine import Engine as EngineType
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,6 +13,13 @@ DATABASE_PATH = Path(os.getenv("ACCOUNTABLE_DATABASE", ROOT / "accountable.db"))
 
 def database_url(path: Path) -> str:
     return f"sqlite:///{path.as_posix()}"
+
+
+def inserted_id(result: CursorResult[Any]) -> int:
+    primary_key = result.inserted_primary_key
+    if not primary_key or not isinstance(primary_key[0], int):
+        raise RuntimeError("Database insert did not return an integer primary key")
+    return primary_key[0]
 
 
 engine: EngineType = create_engine(

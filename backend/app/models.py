@@ -1,12 +1,22 @@
 from sqlalchemy import (
-    Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Integer,
-    MetaData, Numeric, String, Table, Text, UniqueConstraint,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
 )
 
 metadata = MetaData()
 
 organizations = Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     Column("website", String),
@@ -17,7 +27,8 @@ organizations = Table(
 )
 
 contacts = Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     Column("email", String),
@@ -31,7 +42,8 @@ contacts = Table(
 )
 
 deals = Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     Column("organization_id", Integer, ForeignKey("organizations.id"), nullable=False),
@@ -44,12 +56,15 @@ deals = Table(
     Column("position", Integer, nullable=False, default=0),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
-    CheckConstraint("stage in ('New','Qualified','Proposal','Negotiation','Won','Lost')"),
+    CheckConstraint(
+        "stage in ('New','Qualified','Proposal','Negotiation','Won','Lost')"
+    ),
     CheckConstraint("probability >= 0 and probability <= 100"),
 )
 
 activities = Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("type", String, nullable=False),
     Column("contact_id", Integer, ForeignKey("contacts.id")),
@@ -61,5 +76,7 @@ activities = Table(
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint("type in ('Note','Call','Email','StageChange')"),
-    CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="exactly_one_activity_record"),
+    CheckConstraint(
+        "(contact_id IS NULL) <> (deal_id IS NULL)", name="exactly_one_activity_record"
+    ),
 )

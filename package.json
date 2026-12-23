@@ -6,11 +6,19 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "uv run --no-sync python -m pytest backend/tests -q && npm run test -w frontend",
     "test:e2e": "playwright test",
-    "check": "npm test",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "npm run format:check && npm run lint && npm run typecheck && npm run secrets && npm run test:unit",
+    "format": "prettier --write frontend && uv run --no-sync ruff format backend",
+    "format:check": "prettier --check frontend && uv run --no-sync ruff format --check backend",
+    "lint": "npm run lint -w frontend && uv run --no-sync ruff check backend",
+    "typecheck": "npm run typecheck -w frontend && uv run --no-sync ty check backend",
+    "secrets": "gitleaks dir --config .gitleaks.toml --redact .",
     "seed": "uv run --no-sync python -m backend.app.seed"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
   }
 }

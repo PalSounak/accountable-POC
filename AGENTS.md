@@ -7,8 +7,15 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - Read `docs/spec.md` first. It describes the whole product as it stands today.
 - Each change has a folder at `docs/changes/<branch name>/`, containing `intent.md` and `plan.md`.
 - Read only the folder for the current change. Do not read other change folders.
+- `docs/STANDARDS.md`: enforceable project standards
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Checks
+
+- `npm run check` runs formatting, lint, type checks, secret scanning, unit tests, and end-to-end tests.
+- `npm run check:quick` runs the same checks without end-to-end tests.
+- `npm run format` fixes frontend and backend formatting.

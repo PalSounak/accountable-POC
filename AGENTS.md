@@ -19,3 +19,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run check` runs formatting, lint, type checks, secret scanning, unit tests, and end-to-end tests.
 - `npm run check:quick` runs the same checks without end-to-end tests.
 - `npm run format` fixes frontend and backend formatting.
+
+## Deploy
+
+- After review fixes and before the merge, follow `docs/IMPROVE.md`.

@@ -16,6 +16,7 @@ The plan has been audited against the complete MVP specification and expanded wi
 - Documentation: `docs/IMPROVE.md` defines the Deploy-time harness improvement step.
 - Tooling: Lefthook formats staged frontend/backend files before lint, type, and Gitleaks checks; Copilot CLI hooks run `check:quick` at turn end and deny edits to `.env`.
 - Project checks: `npm run check` runs frontend formatting, lint and type checks, backend Ruff and ty checks, Gitleaks, unit tests, and end-to-end tests; `npm run check:quick` omits end-to-end tests.
+- CI: GitHub Actions runs Gitleaks before setup and checks on every branch push, using Node 26, uv's latest release, and the runner's Google Chrome; failed checks upload the Playwright HTML report.
 - Phase 1: project foundation, FastAPI/SQLite schema, sample data, reset command, and npm workspace commands.
 - Phase 2: organizations, contacts, deals, activities, dashboard aggregates, structured delete conflicts, relationship validation, stage moves, and stage-change timeline entries.
 - Phase 3: fixed sidebar, dashboard and record screens, organization/contact/deal tables, add/edit forms, detail views, timelines, confirmations, and brand-aligned desktop layouts.

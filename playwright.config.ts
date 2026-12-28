@@ -6,6 +6,7 @@ const frontendPort = Number(process.env.PLAYWRIGHT_FRONTEND_PORT ?? 5173);
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
+  reporter: process.env.CI ? [["html", { open: "never" }]] : "list",
   use: {
     ...devices["Desktop Chrome"],
     channel: "chrome",

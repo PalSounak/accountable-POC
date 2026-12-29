@@ -20,6 +20,7 @@ The app runs locally with no internet connection, external account, or integrati
 - Activity and follow-up timelines
 - Drag-and-drop sales pipeline
 - Local persistence and sample-data reset
+- Light and dark visual modes
 - Responsive desktop, tablet, and phone layouts
 - Automated unit, integration, and browser tests
 
@@ -27,7 +28,7 @@ The app runs locally with no internet connection, external account, or integrati
 
 - Sign-in or user accounts
 - Multiple users or remote shared data
-- Dark mode
+- Following the device's dark-mode setting
 - Email, calendar, phone, or other integrations
 - Currencies other than US dollars
 - Reports beyond the dashboard
@@ -46,7 +47,9 @@ Accountable uses a fixed sidebar above 900 px and a fixed bottom navigation at 9
 4. Deals
 5. Pipeline
 
-The sidebar footer shows "Local CRM" and "Stored on this device". The app has a light visual theme and supports laptop, desktop, tablet, and phone widths from 320 px upward without page-level horizontal overflow.
+The sidebar footer shows "Local CRM" and "Stored on this device". The app includes a theme toggle in the persistent navigation area: the sidebar footer above 900 px and the bottom navigation at 900 px and below. Light mode is the default; the selected mode is remembered locally and reapplied after reload and restart. The app does not follow the device's dark-mode setting.
+
+The app supports light and dark modes across desktop, tablet, and phone widths from 320 px upward without page-level horizontal overflow. Existing layouts remain unchanged apart from their theme colors.
 
 ## Dashboard
 
@@ -302,6 +305,10 @@ The reset operation replaces only Accountable's local development or test data. 
 
 The visual design follows `docs/BRAND.md`.
 
+All colors are centralized as theme tokens. Components and charts do not define separate mode-specific color overrides.
+
+Light mode:
+
 - Page background: `#F0F4F5`
 - Cards and panels: white
 - Ink: Midnight `#073B4C`
@@ -310,6 +317,16 @@ The visual design follows `docs/BRAND.md`.
 - Tertiary: Coral `#F78C6B`
 - Information: Cerulean `#118AB2`
 - Alert: Raspberry `#EF476F`
+
+Dark mode:
+
+- Page background: `#04232E`
+- Cards and panels: black
+- Ink: Sea Mist `#CDD8DB`
+- Brand accents use the same palette, with darkened tones for light surfaces and lightened tones for dark surfaces as needed for text and controls
+- Information and alert colors remain distinguishable from surrounding surfaces
+
+Light mode remains visually unchanged apart from the navigation theme toggle. Dark mode applies to every page and section, including charts, dialogs, confirmation messages, forms, tables, timelines, cards, and status indicators. Controls and surfaces do not rely on color alone to communicate state.
 
 Headings and body use Instrument Sans. Accents use Instrument Serif. Numbers and identifiers use JetBrains Mono.
 
@@ -328,6 +345,8 @@ Panels use rounded surfaces and strong spacing without outer or edge-only border
 ## Accessibility
 
 - Navigation, tables, forms, dialogs, and stage controls support keyboard use.
+- The theme toggle is keyboard accessible and exposes its current effect.
+- Text in dark mode meets the same contrast rules and readability requirements as light mode.
 - Icon-only actions have accessible names.
 - Tables use semantic headers.
 - Visible focus indicators are present.
@@ -349,4 +368,6 @@ The product is complete when:
 - Browser-local date rules classify late deals and follow-ups correctly.
 - Completed follow-ups remain in timelines and leave task counts.
 - Dashboard figures derive from current SQLite data.
+- The theme toggle changes the app on every page and is remembered across reload and restart.
+- A browser test verifies the theme toggle and remembered mode.
 - Automated unit and browser tests pass.

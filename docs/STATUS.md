@@ -11,6 +11,9 @@ The plan has been audited against the complete MVP specification and expanded wi
 
 ### Completed
 
+- Dark mode: tokenized light/dark themes, persistent accessible navigation toggle, theme-aware charts and surfaces, viewport coverage, unit/browser proofs, and required dashboard/pipeline screenshots. `npm run check` passes.
+
+- Documentation: `docs/spec.md` defines the post-change light and dark modes, theme persistence, navigation placement, tokenized colors, accessibility, and verification expectations.
 - Documentation: MVP intent and implementation plan are archived under `docs/changes/mvp/`; `docs/spec.md` is the product-wide source of truth.
 - Documentation: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` includes standards in its review passes.
 - Documentation: `docs/IMPROVE.md` defines the Deploy-time harness improvement step.

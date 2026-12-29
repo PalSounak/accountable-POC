@@ -9,6 +9,7 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  CartesianGrid,
 } from "recharts";
 import { Plus } from "lucide-react";
 import { api } from "../../lib/api";
@@ -112,15 +113,33 @@ export default function Dashboard() {
           >
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={data.won_revenue.months}>
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={(v) => `$${Number(v) / 1000}k`} />
-                <Tooltip formatter={(v) => formatMoney(Number(v))} />
+                <CartesianGrid
+                  stroke="var(--chart-grid)"
+                  strokeDasharray="3 3"
+                />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fill: "var(--chart-text)", fontSize: 11 }}
+                />
+                <YAxis
+                  tickFormatter={(v) => `$${Number(v) / 1000}k`}
+                  tick={{ fill: "var(--chart-text)", fontSize: 11 }}
+                />
+                <Tooltip
+                  formatter={(v) => formatMoney(Number(v))}
+                  contentStyle={{
+                    background: "var(--chart-tooltip)",
+                    border: "0",
+                    borderRadius: "8px",
+                    color: "var(--ink)",
+                  }}
+                />
                 <Line
                   type="monotone"
                   dataKey="won"
-                  stroke="#118AB2"
+                  stroke="var(--chart-information)"
                   strokeWidth={3}
-                  dot={{ fill: "#118AB2" }}
+                  dot={{ fill: "var(--chart-information)" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -138,11 +157,25 @@ export default function Dashboard() {
           </div>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data.closed_deals.months}>
-              <XAxis dataKey="month" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="won_count" name="Won" fill="#06D6A0" />
-              <Bar dataKey="lost_count" name="Lost" fill="#EF476F" />
+              <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+              <XAxis
+                dataKey="month"
+                tick={{ fill: "var(--chart-text)", fontSize: 11 }}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fill: "var(--chart-text)", fontSize: 11 }}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "var(--chart-tooltip)",
+                  border: "0",
+                  borderRadius: "8px",
+                  color: "var(--ink)",
+                }}
+              />
+              <Bar dataKey="won_count" name="Won" fill="var(--chart-won)" />
+              <Bar dataKey="lost_count" name="Lost" fill="var(--chart-lost)" />
             </BarChart>
           </ResponsiveContainer>
         </article>

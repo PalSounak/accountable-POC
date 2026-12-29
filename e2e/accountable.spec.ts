@@ -11,7 +11,9 @@ test("dashboard loads sample data and navigation works", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByText("Won revenue")).toBeVisible();
   await page.getByRole("link", { name: "Organizations" }).click();
-  await expect(page.getByRole("heading", { name: "Organizations" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Organizations" }),
+  ).toBeVisible();
   await expect(page.getByText("Northwind Labs")).toBeVisible();
 });
 
@@ -25,12 +27,21 @@ test("contacts status filter and detail navigation work", async ({ page }) => {
 
 test("pipeline renders six stages", async ({ page }) => {
   await page.goto("/pipeline");
-  for (const stage of ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]) {
+  for (const stage of [
+    "New",
+    "Qualified",
+    "Proposal",
+    "Negotiation",
+    "Won",
+    "Lost",
+  ]) {
     await expect(page.getByRole("heading", { name: stage })).toBeVisible();
   }
 });
 
-test("dashboard is usable across phone, tablet, and desktop widths", async ({ page }) => {
+test("dashboard is usable across phone, tablet, and desktop widths", async ({
+  page,
+}) => {
   const viewports = [
     { width: 320, height: 640, name: "small phone" },
     { width: 390, height: 844, name: "iPhone" },
@@ -46,9 +57,14 @@ test("dashboard is usable across phone, tablet, and desktop widths", async ({ pa
   ];
 
   for (const viewport of viewports) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Dashboard" }),
+    ).toBeVisible();
     await expect(page.getByText("Won revenue")).toBeVisible();
     await expect(page.locator(".dashboard-grid > .panel")).toHaveCount(6);
 
@@ -56,7 +72,10 @@ test("dashboard is usable across phone, tablet, and desktop widths", async ({ pa
       viewportWidth: document.documentElement.clientWidth,
       documentWidth: document.documentElement.scrollWidth,
     }));
-    expect(dimensions.documentWidth, `${viewport.name} has page-level horizontal overflow`).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(
+      dimensions.documentWidth,
+      `${viewport.name} has page-level horizontal overflow`,
+    ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
     const navigation = page.locator(".sidebar");
     await expect(navigation).toBeVisible();
@@ -68,6 +87,96 @@ test("dashboard is usable across phone, tablet, and desktop widths", async ({ pa
       };
     });
     expect(navigationLayout.position).toBe("fixed");
-    expect(navigationLayout.direction).toBe(viewport.width <= 900 ? "row" : "column");
+    expect(navigationLayout.direction).toBe(
+      viewport.width <= 900 ? "row" : "column",
+    );
   }
+});
+
+test("theme toggle applies across routes, persists, and supports keyboard use", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard");
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  const desktopToggle = page.locator(".sidebar-footer .theme-toggle");
+  await expect(desktopToggle).toBeVisible();
+  await desktopToggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  for (const route of ["/organizations", "/contacts", "/deals", "/pipeline"]) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  }
+
+  await page.goto("/contacts");
+  await page.locator("table tbody a").first().click();
+  await expect(page.locator(".detail-grid")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".sidebar-footer .theme-toggle")).toContainText(
+    "Light mode",
+  );
+
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/dashboard");
+  await expect(
+    page.locator(".mobile-theme-toggle .theme-toggle"),
+  ).toBeVisible();
+  const mobileLayout = await page.locator(".sidebar").evaluate((element) => {
+    const nav = element.querySelector("nav");
+    return {
+      position: getComputedStyle(element).position,
+      direction: nav ? getComputedStyle(nav).flexDirection : "missing",
+    };
+  });
+  expect(mobileLayout.position).toBe("fixed");
+  expect(mobileLayout.direction).toBe("row");
+
+  for (const width of [1440, 900]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 800 });
+
+    for (const mode of ["dark", "light"] as const) {
+      await page.evaluate((targetMode) => {
+        document.documentElement.dataset.theme = targetMode;
+        window.localStorage.setItem("accountable-theme", targetMode);
+      }, mode);
+
+      await page.goto("/dashboard");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
+      await expect(
+        page.getByRole("heading", { name: "Dashboard" }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: `docs/changes/dark-mode/dashboard-${width}-${mode}.png`,
+        fullPage: true,
+      });
+
+      await page.goto("/pipeline");
+      await expect(
+        page.getByRole("heading", { name: "Pipeline" }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: `docs/changes/dark-mode/pipeline-${width}-${mode}.png`,
+        fullPage: true,
+      });
+    }
+  }
+
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/dashboard");
+  const dimensions = await page.evaluate(() => ({
+    viewportWidth: document.documentElement.clientWidth,
+    documentWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.documentWidth).toBeLessThanOrEqual(
+    dimensions.viewportWidth,
+  );
 });

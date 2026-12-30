@@ -11,6 +11,8 @@ The plan has been audited against the complete MVP specification and expanded wi
 
 ### Completed
 
+- Tooling: project-level Copilot CLI `reviewer` and `ui-check` agents provide read-only branch review and browser UI inspection with screenshots saved to the ignored `.playwright-mcp/` directory.
+
 - Dark mode: tokenized light/dark themes, persistent accessible navigation toggle, theme-aware charts and surfaces, viewport coverage, unit/browser proofs, and required dashboard/pipeline screenshots. `npm run check` passes.
 
 - Documentation: `docs/spec.md` defines the post-change light and dark modes, theme persistence, navigation placement, tokenized colors, accessibility, and verification expectations.

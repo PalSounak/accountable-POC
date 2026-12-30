@@ -3,6 +3,7 @@
   "workspaces": ["frontend"],
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"uv run --no-sync uvicorn backend.app.main:app --reload --port 8000\" \"npm run dev -w frontend -- --host 127.0.0.1 --port 5173\"",
+    "start": "npm run build -w frontend && uv run --no-sync python -m backend.app.server",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "uv run --no-sync python -m pytest backend/tests -q && npm run test -w frontend",
     "test:e2e": "playwright test",

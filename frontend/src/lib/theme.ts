@@ -1,13 +1,19 @@
+export type ThemeChoice = "light" | "dark" | "system";
 export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "accountable-theme";
+export const THEME_CHOICE_STORAGE_KEY = "accountable-theme-choice";
 
 export function getStoredTheme(
   storage: Pick<Storage, "getItem"> | null,
-): Theme {
+): ThemeChoice {
   if (!storage) return "light";
 
   try {
+    const choice = storage.getItem(THEME_CHOICE_STORAGE_KEY);
+    if (choice === "dark" || choice === "light" || choice === "system") {
+      return choice;
+    }
     const storedTheme = storage.getItem(THEME_STORAGE_KEY);
     return storedTheme === "dark" || storedTheme === "light"
       ? storedTheme
@@ -19,10 +25,33 @@ export function getStoredTheme(
 
 export function initializeTheme(
   storage: Pick<Storage, "getItem"> | null = window.localStorage,
-): Theme {
-  const theme = getStoredTheme(storage);
-  applyTheme(theme);
-  return theme;
+): ThemeChoice {
+  const choice = getStoredTheme(storage);
+  applyTheme(resolveTheme(choice));
+  if (
+    choice === "system" &&
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+  ) {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener?.("change", () => {
+      if (getStoredTheme(window.localStorage) === "system") {
+        applyTheme(resolveTheme("system"));
+      }
+    });
+  }
+  return choice;
+}
+
+export function resolveTheme(choice: ThemeChoice): Theme {
+  if (choice === "system") {
+    return typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  return choice;
 }
 
 export function applyTheme(theme: Theme): void {
@@ -31,13 +60,24 @@ export function applyTheme(theme: Theme): void {
 }
 
 export function persistTheme(
-  theme: Theme,
+  choice: ThemeChoice,
   storage: Pick<Storage, "setItem"> | null = window.localStorage,
 ): void {
-  applyTheme(theme);
+  applyTheme(resolveTheme(choice));
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+  ) {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.onchange = () => {
+      const currentChoice = getStoredTheme(window.localStorage);
+      if (currentChoice === "system") applyTheme(resolveTheme("system"));
+    };
+  }
 
   try {
-    storage?.setItem(THEME_STORAGE_KEY, theme);
+    storage?.setItem(THEME_CHOICE_STORAGE_KEY, choice);
+    storage?.setItem(THEME_STORAGE_KEY, resolveTheme(choice));
   } catch {
     // The selected theme still applies for the current session.
   }

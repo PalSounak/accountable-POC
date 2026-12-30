@@ -18,6 +18,10 @@ export default defineConfig({
       port: apiPort,
       reuseExistingServer: false,
       timeout: 120_000,
+      env: {
+        ACCOUNTABLE_AUTH_MODE: "test",
+        ACCOUNTABLE_TEST_DATABASE: ".accountable-playwright.db",
+      },
     },
     {
       command: `npm run dev -w frontend -- --host 127.0.0.1 --port ${frontendPort}`,

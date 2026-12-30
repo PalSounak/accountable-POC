@@ -13,10 +13,10 @@ The plan has been audited against the complete MVP specification and expanded wi
 
 - Tooling: project-level Copilot CLI `reviewer` and `ui-check` agents provide read-only branch review and browser UI inspection with screenshots saved to the ignored `.playwright-mcp/` directory.
 
-- Dark mode: tokenized light/dark themes, persistent accessible navigation toggle, theme-aware charts and surfaces, viewport coverage, unit/browser proofs, and required dashboard/pipeline screenshots. `npm run check` passes.
+- Themes: tokenized light/dark themes with remembered Light, Dark, or System choice in the user's menu, system-setting support, theme-aware charts and surfaces, viewport coverage, unit/browser proofs, and required dashboard/pipeline screenshots. `npm run check` passes.
 
-- Documentation: `docs/spec.md` defines the post-change light and dark modes, theme persistence, navigation placement, tokenized colors, accessibility, and verification expectations.
-- Documentation: MVP intent and implementation plan are archived under `docs/changes/mvp/`; `docs/spec.md` is the product-wide source of truth.
+- Documentation: `docs/spec.md` summarizes the shared, Supabase-backed product and indexes product-area details in `docs/specs/`, including authentication, search, themes, deployment, and verification.
+- Documentation: MVP intent and implementation plan are archived under `docs/changes/mvp/`; `docs/spec.md` indexes the detailed product-area specifications in `docs/specs/`.
 - Documentation: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` includes standards in its review passes.
 - Documentation: `docs/IMPROVE.md` defines the Deploy-time harness improvement step.
 - Tooling: Lefthook formats staged frontend/backend files before lint, type, and Gitleaks checks; Copilot CLI hooks run `check:quick` at turn end and deny edits to `.env`.
@@ -28,9 +28,11 @@ The plan has been audited against the complete MVP specification and expanded wi
 - Phase 4: 12-month dashboard charts, pipeline funnel, follow-up cards, and a six-column draggable pipeline with explicit move controls.
 - Phase 5: focused backend and frontend unit tests plus initial Playwright Chrome end-to-end coverage.
 - Responsive layouts from 320 px phones through large desktop displays, with a fixed bottom navigation at 900 px and below, fluid dashboard grids, and local table/pipeline scrolling. Dashboard overflow and navigation layouts are covered at phone, tablet, breakpoint, and desktop widths.
+- Multi-user: Supabase email/password sign-in, protected API routes, test/local made-up identities, creator and last-editor attribution, global mixed-case search, initials menu, sign-out, and Light/Dark/System themes are implemented. Local startup loads Supabase settings, rejects stale test sessions in Supabase mode, and reports missing auth configuration rather than silently falling back to test sign-in. PostgreSQL uses the pure-Python pg8000 driver to avoid native libpq DLL requirements; SQLite-only PRAGMAs are registered only for SQLite engines so PostgreSQL startup reaches the sign-in flow. Migrations and Render startup configuration are included.
+- Data access: contact and deal creation returns detail only after the write transaction commits; list and dashboard queries batch related data to avoid per-record database round trips; Supabase Auth verification reuses a bounded-timeout HTTP connection pool.
 
 ### Running the MVP
 
 - `npm run dev` starts the FastAPI backend and Vite frontend together.
 - `npm test` runs backend pytest, frontend Vitest, and Playwright browser tests.
-- `npm run seed` resets the local development database to the sample data.
+- The local app uses Supabase for shared data and requires an internet connection; tests use isolated SQLite databases and do not contact Supabase.

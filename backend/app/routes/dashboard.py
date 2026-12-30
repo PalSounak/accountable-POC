@@ -101,24 +101,6 @@ def dashboard():
             .mappings()
             .all()
         )
-        recent_items = []
-        for row in recent:
-            data = dict(row)
-            record_name = None
-            record_type = "deal" if row["deal_id"] else "contact"
-            record_id = row["deal_id"] or row["contact_id"]
-            if record_id:
-                table = deals if row["deal_id"] else contacts
-                record = conn.execute(
-                    select(table.c.name).where(table.c.id == record_id)
-                ).scalar()
-                record_name = record
-            data["record_name"] = record_name
-            data["record_type"] = record_type
-            recent_items.append(data)
-
-        upcoming = []
-        overdue = []
         followups = (
             conn.execute(
                 select(activities)
@@ -131,20 +113,63 @@ def dashboard():
             .mappings()
             .all()
         )
-        for row in followups:
+        relevant_followups = [
+            row
+            for row in followups
+            if row["follow_up_date"] <= today + timedelta(days=30)
+        ]
+        record_rows = [*recent, *relevant_followups]
+        deal_ids = {row["deal_id"] for row in record_rows if row["deal_id"]}
+        contact_ids = {row["contact_id"] for row in record_rows if row["contact_id"]}
+        deal_names = (
+            {
+                row["id"]: row["name"]
+                for row in conn.execute(
+                    select(deals.c.id, deals.c.name).where(deals.c.id.in_(deal_ids))
+                ).mappings()
+            }
+            if deal_ids
+            else {}
+        )
+        contact_names = (
+            {
+                row["id"]: row["name"]
+                for row in conn.execute(
+                    select(contacts.c.id, contacts.c.name).where(
+                        contacts.c.id.in_(contact_ids)
+                    )
+                ).mappings()
+            }
+            if contact_ids
+            else {}
+        )
+
+        def activity_record_name(row):
+            if row["deal_id"]:
+                return deal_names.get(row["deal_id"])
+            return contact_names.get(row["contact_id"])
+
+        recent_items = [
+            {
+                **dict(row),
+                "record_name": activity_record_name(row),
+                "record_type": "deal" if row["deal_id"] else "contact",
+            }
+            for row in recent
+        ]
+        upcoming = []
+        overdue = []
+        for row in relevant_followups:
             follow = row["follow_up_date"]
-            if follow > today + timedelta(days=30):
-                continue
             record_type = "deal" if row["deal_id"] else "contact"
-            record_id = row["deal_id"] or row["contact_id"]
-            table = deals if row["deal_id"] else contacts
-            record_name = conn.execute(
-                select(table.c.name).where(table.c.id == record_id)
-            ).scalar()
-            item = {**dict(row), "record_name": record_name, "record_type": record_type}
+            item = {
+                **dict(row),
+                "record_name": activity_record_name(row),
+                "record_type": record_type,
+            }
             if follow < today:
                 overdue.append(item)
-            elif follow <= today + timedelta(days=30):
+            else:
                 upcoming.append(item)
 
     return {

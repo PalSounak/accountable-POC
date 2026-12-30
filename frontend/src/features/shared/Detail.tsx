@@ -13,6 +13,8 @@ type TimelineEntry = {
   description: string;
   happened_at?: string;
   done: boolean;
+  created_by_name?: string;
+  updated_by_name?: string;
 };
 type DetailData = {
   id: number;
@@ -34,6 +36,8 @@ type DetailData = {
   probability?: number;
   expected_close_date?: string | null;
   actual_close_date?: string | null;
+  created_by_name?: string;
+  updated_by_name?: string;
 };
 export default function Detail({ kind }: DetailProps) {
   const { id } = useParams();
@@ -96,6 +100,11 @@ export default function Detail({ kind }: DetailProps) {
             )}
             <p>{data.industry || "Industry not set"}</p>
             <p>{data.notes || "No notes"}</p>
+            <p className="attribution">
+              Added by {data.created_by_name || "Accountable"}
+              <br />
+              Last changed by {data.updated_by_name || "Accountable"}
+            </p>
           </article>
           <article className="panel">
             <h2>Contacts</h2>
@@ -142,6 +151,11 @@ export default function Detail({ kind }: DetailProps) {
                 {data.status}
               </span>
             )}
+            <p className="attribution">
+              Added by {data.created_by_name || "Accountable"}
+              <br />
+              Last changed by {data.updated_by_name || "Accountable"}
+            </p>
           </article>
           <article className="panel timeline">
             <h2>Timeline</h2>
@@ -152,6 +166,12 @@ export default function Detail({ kind }: DetailProps) {
                 <span>
                   {row.type}
                   {row.done ? " · Done" : ""}
+                  {row.created_by_name
+                    ? ` · Added by ${row.created_by_name}`
+                    : ""}
+                  {row.updated_by_name
+                    ? ` · Changed by ${row.updated_by_name}`
+                    : ""}
                 </span>
               </div>
             ))}
@@ -187,6 +207,11 @@ export default function Detail({ kind }: DetailProps) {
             <p>
               {formatDate(data.actual_close_date || data.expected_close_date)}
             </p>
+            <p className="attribution">
+              Added by {data.created_by_name || "Accountable"}
+              <br />
+              Last changed by {data.updated_by_name || "Accountable"}
+            </p>
           </article>
           <article className="panel timeline">
             <h2>Timeline</h2>
@@ -197,6 +222,12 @@ export default function Detail({ kind }: DetailProps) {
                 <span>
                   {row.type}
                   {row.done ? " · Done" : ""}
+                  {row.created_by_name
+                    ? ` · Added by ${row.created_by_name}`
+                    : ""}
+                  {row.updated_by_name
+                    ? ` · Changed by ${row.updated_by_name}`
+                    : ""}
                 </span>
               </div>
             ))}

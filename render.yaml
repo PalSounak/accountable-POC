@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: npm ci && npm run build -w frontend && uv sync --frozen
+    startCommand: uv run --no-sync python -m backend.app.server
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: TZ
+        value: UTC
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

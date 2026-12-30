@@ -1,16 +1,46 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
+from backend.app.auth import AuthIdentity, require_auth
 from backend.app.database import engine, inserted_id
 from backend.app.models import contacts, deals, organizations
 from backend.app.schemas import OrganizationInput
 
 router = APIRouter(prefix="/api/organizations", tags=["organizations"])
+AUTH_DEPENDENCY = Depends(require_auth)
 
 
 @router.get("")
 def list_organizations(search: str = "", sort: str = "name", direction: str = "asc"):
-    stmt = select(organizations)
+    contact_counts = (
+        select(
+            contacts.c.organization_id,
+            func.count().label("contact_count"),
+        )
+        .group_by(contacts.c.organization_id)
+        .subquery()
+    )
+    deal_counts = (
+        select(
+            deals.c.organization_id,
+            func.count().label("deal_count"),
+        )
+        .group_by(deals.c.organization_id)
+        .subquery()
+    )
+    stmt = select(
+        organizations,
+        func.coalesce(contact_counts.c.contact_count, 0).label("contact_count"),
+        func.coalesce(deal_counts.c.deal_count, 0).label("deal_count"),
+    ).select_from(
+        organizations.outerjoin(
+            contact_counts,
+            contact_counts.c.organization_id == organizations.c.id,
+        ).outerjoin(
+            deal_counts,
+            deal_counts.c.organization_id == organizations.c.id,
+        )
+    )
     if search:
         pattern = f"%{search.lower()}%"
         stmt = stmt.where(
@@ -30,22 +60,7 @@ def list_organizations(search: str = "", sort: str = "name", direction: str = "a
         organizations.c.name.asc(),
     )
     with engine.connect() as conn:
-        rows = conn.execute(stmt).mappings().all()
-        result = []
-        for row in rows:
-            oid = row["id"]
-            cc = conn.execute(
-                select(func.count())
-                .select_from(contacts)
-                .where(contacts.c.organization_id == oid)
-            ).scalar()
-            dc = conn.execute(
-                select(func.count())
-                .select_from(deals)
-                .where(deals.c.organization_id == oid)
-            ).scalar()
-            result.append({**dict(row), "contact_count": cc, "deal_count": dc})
-        return result
+        return [dict(row) for row in conn.execute(stmt).mappings().all()]
 
 
 @router.get("/{organization_id}")
@@ -86,27 +101,54 @@ def organization_detail(organization_id: int):
 
 
 @router.post("", status_code=201)
-def create_organization(payload: OrganizationInput):
+def create_organization(
+    payload: OrganizationInput, identity: AuthIdentity = AUTH_DEPENDENCY
+):
     from datetime import datetime
 
     now = datetime.now()
     with engine.begin() as conn:
         values = payload.dict()
         result = conn.execute(
-            organizations.insert().values(**values, created_at=now, updated_at=now)
+            organizations.insert().values(
+                **values,
+                created_by_id=identity.id,
+                created_by_name=identity.name,
+                updated_by_id=identity.id,
+                updated_by_name=identity.name,
+                created_at=now,
+                updated_at=now,
+            )
         )
-        return dict(values, id=inserted_id(result))
+        organization_id = inserted_id(result)
+        return dict(
+            values,
+            id=organization_id,
+            created_by_id=identity.id,
+            created_by_name=identity.name,
+            updated_by_id=identity.id,
+            updated_by_name=identity.name,
+        )
 
 
 @router.put("/{organization_id}")
-def update_organization(organization_id: int, payload: OrganizationInput):
+def update_organization(
+    organization_id: int,
+    payload: OrganizationInput,
+    identity: AuthIdentity = AUTH_DEPENDENCY,
+):
     from datetime import datetime
 
     with engine.begin() as conn:
         result = conn.execute(
             organizations.update()
             .where(organizations.c.id == organization_id)
-            .values(**payload.dict(), updated_at=datetime.now())
+            .values(
+                **payload.dict(),
+                updated_by_id=identity.id,
+                updated_by_name=identity.name,
+                updated_at=datetime.now(),
+            )
         )
         if result.rowcount == 0:
             raise HTTPException(404, "Organization not found")

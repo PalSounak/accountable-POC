@@ -5,12 +5,15 @@ import {
   Users,
   Handshake,
   Columns3,
-  Sun,
-  Moon,
+  Search,
 } from "lucide-react";
 import AppRoutes from "./router";
-import { persistTheme, type Theme } from "../lib/theme";
+import { persistTheme, type ThemeChoice } from "../lib/theme";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../lib/auth";
+import { api } from "../lib/api";
+import SignIn from "../features/auth/SignIn";
 
 const navigation = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -21,33 +24,46 @@ const navigation = [
 ];
 
 export default function App() {
-  const [theme, setTheme] = useState<Theme>(
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>(
     () =>
-      (document.documentElement.dataset.theme as Theme | undefined) ?? "light",
+      (localStorage.getItem(
+        "accountable-theme-choice",
+      ) as ThemeChoice | null) ?? "light",
   );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState<
+    Array<{
+      id: number;
+      name: string;
+      kind: "organization" | "contact" | "deal";
+    }>
+  >([]);
 
-  const toggleTheme = () => {
-    const nextTheme = theme === "light" ? "dark" : "light";
-    setTheme(nextTheme);
-    persistTheme(nextTheme);
+  const chooseTheme = (choice: ThemeChoice) => {
+    setThemeChoice(choice);
+    persistTheme(choice);
   };
 
-  const themeToggle = (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={toggleTheme}
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-      title={`Current mode: ${theme}`}
-    >
-      {theme === "light" ? (
-        <Moon size={16} aria-hidden="true" />
-      ) : (
-        <Sun size={16} aria-hidden="true" />
-      )}
-      <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
-    </button>
-  );
+  const updateSearch = async (value: string) => {
+    setSearch(value);
+    if (!value.trim()) {
+      setResults([]);
+      return;
+    }
+    setResults(await api(`/search?q=${encodeURIComponent(value)}`));
+  };
+
+  if (!user) return <SignIn />;
+
+  const initials = user.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="app-shell">
@@ -70,14 +86,86 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
-        <div className="mobile-theme-toggle">{themeToggle}</div>
         <div className="sidebar-footer">
-          <strong>Local CRM</strong>
-          <span>Stored on this device</span>
-          {themeToggle}
+          <strong>Shared CRM</strong>
+          <span>{user.name}</span>
         </div>
       </aside>
       <main className="main-content">
+        <header className="top-bar">
+          <div className="global-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              aria-label="Search all records"
+              value={search}
+              onChange={(event) => void updateSearch(event.target.value)}
+              placeholder="Search organizations, contacts, deals"
+            />
+            {search && (
+              <div className="search-results">
+                {results.length === 0 ? (
+                  <span>No results</span>
+                ) : (
+                  results.map((result) => (
+                    <button
+                      type="button"
+                      key={`${result.kind}-${result.id}`}
+                      onClick={() => {
+                        setSearch("");
+                        setResults([]);
+                        navigate(`/${result.kind}s/${result.id}`);
+                      }}
+                    >
+                      <strong>{result.name}</strong>
+                      <span>{result.kind}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+          <div className="user-menu">
+            <button
+              type="button"
+              className="initials-button"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={`Open menu for ${user.name}`}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {initials}
+            </button>
+            {menuOpen && (
+              <div className="user-menu-panel" role="menu">
+                <strong>{user.name}</strong>
+                <span>Theme</span>
+                {(["light", "dark", "system"] as ThemeChoice[]).map(
+                  (choice) => (
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={themeChoice === choice}
+                      key={choice}
+                      onClick={() => chooseTheme(choice)}
+                    >
+                      {choice[0].toUpperCase() + choice.slice(1)}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    signOut();
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
         <AppRoutes />
       </main>
     </div>

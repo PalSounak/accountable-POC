@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- Read `docs/spec.md` first. It describes the whole product as it stands today.
+- Read `docs/spec.md` first for the product summary and index, then read only the files in `docs/specs/` for the areas the current change touches. Keep the spec area files affected by a change up to date in that same change.
 - Each change has a folder at `docs/changes/<branch name>/`, containing `intent.md` and `plan.md`.
 - Read only the folder for the current change. Do not read other change folders.
 - `docs/STANDARDS.md`: enforceable project standards

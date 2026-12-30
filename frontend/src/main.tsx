@@ -4,13 +4,16 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./app/App";
 import { initializeTheme } from "./lib/theme";
 import "./styles/global.css";
+import { AuthProvider } from "./lib/auth";
 
 initializeTheme();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

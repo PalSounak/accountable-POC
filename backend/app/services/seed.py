@@ -48,6 +48,10 @@ def reset_database(db_engine: Engine = engine) -> None:
                     website=website,
                     industry=industry,
                     notes=f"Active {industry.lower()} account.",
+                    created_by_id="accountable",
+                    created_by_name="Accountable",
+                    updated_by_id="accountable",
+                    updated_by_name="Accountable",
                     created_at=now,
                     updated_at=now,
                 )
@@ -99,6 +103,10 @@ def reset_database(db_engine: Engine = engine) -> None:
                     ][i % 5],
                     organization_id=org_id,
                     status=status,
+                    created_by_id="accountable",
+                    created_by_name="Accountable",
+                    updated_by_id="accountable",
+                    updated_by_name="Accountable",
                     created_at=now,
                     updated_at=now,
                 )
@@ -152,6 +160,10 @@ def reset_database(db_engine: Engine = engine) -> None:
                     expected_close_date=expected,
                     actual_close_date=actual,
                     position=i % 5,
+                    created_by_id="accountable",
+                    created_by_name="Accountable",
+                    updated_by_id="accountable",
+                    updated_by_name="Accountable",
                     created_at=now,
                     updated_at=now,
                 )
@@ -192,6 +204,10 @@ def reset_database(db_engine: Engine = engine) -> None:
                     happened_at=happened,
                     follow_up_date=follow,
                     done=(i % 11 == 0),
+                    created_by_id="accountable",
+                    created_by_name="Accountable",
+                    updated_by_id="accountable",
+                    updated_by_name="Accountable",
                     created_at=happened,
                     updated_at=happened,
                 )

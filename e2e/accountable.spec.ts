@@ -3,7 +3,24 @@ import { test, expect } from "@playwright/test";
 const apiPort = process.env.PLAYWRIGHT_API_PORT ?? "8000";
 
 test.beforeAll(async ({ request }) => {
-  await request.post(`http://127.0.0.1:${apiPort}/api/reset`);
+  await request.post(`http://127.0.0.1:${apiPort}/api/reset`, {
+    headers: {
+      Authorization: "Bearer test:alex-rivera:Alex Rivera",
+    },
+  });
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem(
+      "accountable-test-session",
+      JSON.stringify({
+        id: "alex-rivera",
+        name: "Alex Rivera",
+        email: "alex@example.com",
+      }),
+    );
+  });
 });
 
 test("dashboard loads sample data and navigation works", async ({ page }) => {
@@ -23,6 +40,69 @@ test("contacts status filter and detail navigation work", async ({ page }) => {
   await expect(page.locator(".badge.customer").first()).toBeVisible();
   await page.locator("table tbody a").first().click();
   await expect(page.locator(".detail-grid")).toBeVisible();
+  await expect(page.getByText(/Added by /).first()).toBeVisible();
+  await expect(page.getByText(/Changed by /).first()).toBeVisible();
+});
+
+test("global search finds organizations, contacts, and deals", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  const search = page.getByLabel("Search all records");
+  await search.fill("NORTH");
+  await expect(page.getByText("Northwind Labs").first()).toBeVisible();
+  await search.fill("AVA MOR");
+  await expect(page.getByText("Ava Morgan").first()).toBeVisible();
+  await search.fill("annual platform");
+  await expect(page.getByText("Annual platform renewal").first()).toBeVisible();
+});
+
+test("sign-out returns to the sign-in screen", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page
+    .getByRole("button", { name: "Open menu for Alex Rivera" })
+    .click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sign in to Accountable" }),
+  ).toBeVisible();
+});
+
+test("stale test session does not bypass Supabase sign-in", async ({ page }) => {
+  await page.route("**/api/auth/config", (route) =>
+    route.fulfill({
+      json: {
+        mode: "supabase",
+        url: "https://example.supabase.co",
+        publishable_key: "test-publishable-key",
+      },
+    }),
+  );
+
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { name: "Sign in to Accountable" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeVisible();
+});
+
+test("auth configuration errors are shown instead of loading forever", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/config", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { detail: "Supabase authentication is not configured." },
+    }),
+  );
+
+  await page.goto("/");
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Supabase authentication is not configured.",
+  );
 });
 
 test("pipeline renders six stages", async ({ page }) => {
@@ -103,10 +183,15 @@ test("theme toggle applies across routes, persists, and supports keyboard use", 
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  const desktopToggle = page.locator(".sidebar-footer .theme-toggle");
-  await expect(desktopToggle).toBeVisible();
-  await desktopToggle.focus();
+  const userMenu = page.getByRole("button", {
+    name: "Open menu for Alex Rivera",
+  });
+  await expect(userMenu).toBeVisible();
+  await userMenu.focus();
   await page.keyboard.press("Enter");
+  await page
+    .getByRole("menuitemradio", { name: "Dark", exact: true })
+    .click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   for (const route of ["/organizations", "/contacts", "/deals", "/pipeline"]) {
@@ -121,14 +206,15 @@ test("theme toggle applies across routes, persists, and supports keyboard use", 
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".sidebar-footer .theme-toggle")).toContainText(
-    "Light mode",
-  );
+  await userMenu.click();
+  await expect(
+    page.getByRole("menuitemradio", { name: "Dark", exact: true }),
+  ).toHaveAttribute("aria-checked", "true");
 
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto("/dashboard");
   await expect(
-    page.locator(".mobile-theme-toggle .theme-toggle"),
+    page.getByRole("button", { name: "Open menu for Alex Rivera" }),
   ).toBeVisible();
   const mobileLayout = await page.locator(".sidebar").evaluate((element) => {
     const nav = element.querySelector("nav");
@@ -147,6 +233,7 @@ test("theme toggle applies across routes, persists, and supports keyboard use", 
       await page.evaluate((targetMode) => {
         document.documentElement.dataset.theme = targetMode;
         window.localStorage.setItem("accountable-theme", targetMode);
+        window.localStorage.setItem("accountable-theme-choice", targetMode);
       }, mode);
 
       await page.goto("/dashboard");

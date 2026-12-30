@@ -39,10 +39,18 @@ export function getConflictMap(error: unknown): ConflictMap | undefined {
 }
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const authorization = (await import("./auth")).getAuthAuthorization();
   const response = await fetch(`/api${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options?.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(authorization ? { Authorization: authorization } : {}),
+      ...options?.headers,
+    },
   });
+  if (response.status === 401) {
+    window.dispatchEvent(new Event("accountable-unauthorized"));
+  }
   if (!response.ok) {
     let detail: unknown = "Request failed";
     try {

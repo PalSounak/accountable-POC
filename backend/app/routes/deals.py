@@ -1,9 +1,10 @@
 from datetime import date, datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from backend.app.auth import AuthIdentity, require_auth
 from backend.app.database import engine, inserted_id
 from backend.app.models import activities, contacts, deals, organizations
 from backend.app.schemas import DealInput, Stage
@@ -11,6 +12,7 @@ from backend.app.utils.dates import is_late
 from backend.app.utils.probability import STAGE_PROBABILITY
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
+AUTH_DEPENDENCY = Depends(require_auth)
 
 
 class MoveInput(BaseModel):
@@ -34,27 +36,31 @@ def list_deals(search: str = "", sort: str = "close", direction: str = "asc"):
         stmt = stmt.where(func.lower(deals.c.name).contains(pattern.lower()))
     with engine.connect() as conn:
         rows = conn.execute(stmt).mappings().all()
+        organization_ids = {row["organization_id"] for row in rows}
+        contact_ids = {row["main_contact_id"] for row in rows}
+        organization_rows = (
+            conn.execute(
+                select(organizations).where(organizations.c.id.in_(organization_ids))
+            )
+            .mappings()
+            .all()
+            if organization_ids
+            else []
+        )
+        contact_rows = (
+            conn.execute(select(contacts).where(contacts.c.id.in_(contact_ids)))
+            .mappings()
+            .all()
+            if contact_ids
+            else []
+        )
+        organizations_by_id = {row["id"]: dict(row) for row in organization_rows}
+        contacts_by_id = {row["id"]: dict(row) for row in contact_rows}
         result = []
         for row in rows:
-            org = (
-                conn.execute(
-                    select(organizations).where(
-                        organizations.c.id == row["organization_id"]
-                    )
-                )
-                .mappings()
-                .first()
-            )
-            contact = (
-                conn.execute(
-                    select(contacts).where(contacts.c.id == row["main_contact_id"])
-                )
-                .mappings()
-                .first()
-            )
             data = deal_row(row)
-            data["organization"] = dict(org) if org else None
-            data["main_contact"] = dict(contact) if contact else None
+            data["organization"] = organizations_by_id.get(row["organization_id"])
+            data["main_contact"] = contacts_by_id.get(row["main_contact_id"])
             result.append(data)
 
         def key(item):
@@ -141,7 +147,7 @@ def validate_relationship(conn, organization_id: int, contact_id: int):
 
 
 @router.post("", status_code=201)
-def create_deal(payload: DealInput):
+def create_deal(payload: DealInput, identity: AuthIdentity = AUTH_DEPENDENCY):
     now = datetime.now()
     probability = STAGE_PROBABILITY[payload.stage]
     with engine.begin() as conn:
@@ -160,13 +166,24 @@ def create_deal(payload: DealInput):
         if payload.stage == "Lost" and not payload.actual_close_date:
             values["actual_close_date"] = date.today()
         result = conn.execute(
-            deals.insert().values(**values, created_at=now, updated_at=now)
+            deals.insert().values(
+                **values,
+                created_by_id=identity.id,
+                created_by_name=identity.name,
+                updated_by_id=identity.id,
+                updated_by_name=identity.name,
+                created_at=now,
+                updated_at=now,
+            )
         )
-        return deal_detail(inserted_id(result))
+        deal_id = inserted_id(result)
+    return deal_detail(deal_id)
 
 
 @router.put("/{deal_id}")
-def update_deal(deal_id: int, payload: DealInput):
+def update_deal(
+    deal_id: int, payload: DealInput, identity: AuthIdentity = AUTH_DEPENDENCY
+):
     now = datetime.now()
     with engine.begin() as conn:
         validate_relationship(conn, payload.organization_id, payload.main_contact_id)
@@ -187,18 +204,31 @@ def update_deal(deal_id: int, payload: DealInput):
                     description=f"Moved from {old['stage']} to {payload.stage}",
                     happened_at=now,
                     done=False,
+                    created_by_id=identity.id,
+                    created_by_name=identity.name,
+                    updated_by_id=identity.id,
+                    updated_by_name=identity.name,
                     created_at=now,
                     updated_at=now,
                 )
             )
         conn.execute(
-            deals.update().where(deals.c.id == deal_id).values(**values, updated_at=now)
+            deals.update()
+            .where(deals.c.id == deal_id)
+            .values(
+                **values,
+                updated_by_id=identity.id,
+                updated_by_name=identity.name,
+                updated_at=now,
+            )
         )
     return deal_detail(deal_id)
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, payload: MoveInput):
+def move_deal(
+    deal_id: int, payload: MoveInput, identity: AuthIdentity = AUTH_DEPENDENCY
+):
     now = datetime.now()
     with engine.begin() as conn:
         old = (
@@ -227,7 +257,13 @@ def move_deal(deal_id: int, payload: MoveInput):
             conn.execute(
                 deals.update()
                 .where(deals.c.id == rid)
-                .values(position=index, stage=stage, updated_at=now)
+                .values(
+                    position=index,
+                    stage=stage,
+                    updated_by_id=identity.id,
+                    updated_by_name=identity.name,
+                    updated_at=now,
+                )
             )
         if old["stage"] != stage:
             conn.execute(
@@ -240,6 +276,8 @@ def move_deal(deal_id: int, payload: MoveInput):
                         if stage in ("Won", "Lost")
                         else old["actual_close_date"]
                     ),
+                    updated_by_id=identity.id,
+                    updated_by_name=identity.name,
                     updated_at=now,
                 )
             )
@@ -250,6 +288,10 @@ def move_deal(deal_id: int, payload: MoveInput):
                     description=f"Moved from {old['stage']} to {stage}",
                     happened_at=now,
                     done=False,
+                    created_by_id=identity.id,
+                    created_by_name=identity.name,
+                    updated_by_id=identity.id,
+                    updated_by_name=identity.name,
                     created_at=now,
                     updated_at=now,
                 )

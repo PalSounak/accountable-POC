@@ -5,6 +5,7 @@ import {
   getThemeChartColors,
   persistTheme,
   THEME_STORAGE_KEY,
+  THEME_CHOICE_STORAGE_KEY,
 } from "./theme";
 
 describe("theme utility", () => {
@@ -28,12 +29,17 @@ describe("theme utility", () => {
         getItem: (key) => (key === THEME_STORAGE_KEY ? "dark" : null),
       }),
     ).toBe("dark");
+    expect(
+      getStoredTheme({
+        getItem: (key) => (key === THEME_CHOICE_STORAGE_KEY ? "system" : null),
+      }),
+    ).toBe("system");
   });
 
   it("falls back to light for invalid or unavailable storage", () => {
     expect(
       getStoredTheme({
-        getItem: () => "system",
+        getItem: () => "invalid",
       }),
     ).toBe("light");
     expect(

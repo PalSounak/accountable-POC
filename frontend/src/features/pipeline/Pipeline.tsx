@@ -7,9 +7,10 @@ import {
   useDroppable,
 } from "@dnd-kit/core";
 import { api } from "../../lib/api";
-import { formatMoney, formatPercent } from "../../lib/format";
+import { formatMoney, formatNumber, formatPercent } from "../../lib/format";
 import { formatDate } from "../../lib/date";
 import Modal from "../../components/Modal";
+import { useTranslation } from "react-i18next";
 
 const stages = ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"];
 type Deal = {
@@ -26,6 +27,7 @@ type Deal = {
   position: number;
 };
 function Card({ deal, onMove }: { deal: Deal; onMove: (deal: Deal) => void }) {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: String(deal.id),
   });
@@ -42,14 +44,14 @@ function Card({ deal, onMove }: { deal: Deal; onMove: (deal: Deal) => void }) {
     >
       <button
         className="card-move"
-        aria-label={`Move ${deal.name}`}
+        aria-label={t("common.moveAction", { name: deal.name })}
         onClick={() => onMove(deal)}
       >
         <span>{deal.name}</span>
       </button>
       <p>
-        {deal.organization?.name || "No organization"} ·{" "}
-        {deal.main_contact?.name || "No contact"}
+        {deal.organization?.name || t("pipeline.noOrganization")} ·{" "}
+        {deal.main_contact?.name || t("pipeline.noContact")}
       </p>
       <div>
         <strong>{formatMoney(deal.value_usd)}</strong>
@@ -58,7 +60,7 @@ function Card({ deal, onMove }: { deal: Deal; onMove: (deal: Deal) => void }) {
       <time>
         {formatDate(deal.actual_close_date || deal.expected_close_date)}
       </time>
-      {deal.late && <b className="late-label">Late</b>}
+      {deal.late && <b className="late-label">{t("common.late")}</b>}
     </article>
   );
 }
@@ -71,6 +73,7 @@ function Column({
   deals: Deal[];
   onMove: (deal: Deal) => void;
 }) {
+  const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const open = !["Won", "Lost"].includes(stage);
   const value = deals.reduce((s, d) => s + d.value_usd, 0);
@@ -86,15 +89,15 @@ function Column({
       className={`pipeline-column ${isOver ? "drop-active" : ""}`}
     >
       <header>
-        <h2>{stage}</h2>
-        <span>{deals.length}</span>
+        <h2>{t(`enum.dealStage.${stage}`)}</h2>
+        <span>{formatNumber(deals.length)}</span>
       </header>
       <div className="column-total">
         <strong>{formatMoney(value)}</strong>
         <span>
           {open
-            ? `${formatMoney(expected)} expected`
-            : `${deals.length} closed`}
+            ? t("pipeline.expected", { value: formatMoney(expected) })
+            : t("pipeline.closed", { count: formatNumber(deals.length) })}
         </span>
       </div>
       <div className="card-list">
@@ -106,6 +109,7 @@ function Column({
   );
 }
 export default function Pipeline() {
+  const { t } = useTranslation();
   const [deals, setDeals] = useState<Deal[]>([]);
   const [moveDeal, setMoveDeal] = useState<Deal | null>(null);
   const [stage, setStage] = useState("New");
@@ -148,10 +152,13 @@ export default function Pipeline() {
     <div className="page pipeline-page">
       <header className="page-header">
         <div>
-          <h1>Pipeline</h1>
+          <h1>{t("pipeline.title")}</h1>
           <p>
-            {open.length} open deals · {formatMoney(openValue)} ·{" "}
-            {formatMoney(openExpected)} expected
+            {t("pipeline.openSummary", {
+              count: formatNumber(open.length),
+              value: formatMoney(openValue),
+              expected: formatMoney(openExpected),
+            })}
           </p>
         </div>
         <button
@@ -161,7 +168,7 @@ export default function Pipeline() {
           }}
         >
           <Plus size={17} />
-          Add deal
+          {t("deals.add")}
         </button>
       </header>
       <DndContext onDragEnd={onDragEnd}>
@@ -188,12 +195,12 @@ export default function Pipeline() {
       </DndContext>
       {moveDeal && (
         <Modal
-          title={`Move ${moveDeal.name}`}
+          title={t("pipeline.moveTitle", { name: moveDeal.name })}
           onClose={() => setMoveDeal(null)}
         >
           <form className="form" onSubmit={submitMove}>
             <label>
-              Stage
+              {t("common.stage")}
               <select value={stage} onChange={(e) => setStage(e.target.value)}>
                 {stages.map((s) => (
                   <option key={s}>{s}</option>
@@ -201,7 +208,7 @@ export default function Pipeline() {
               </select>
             </label>
             <label>
-              Position in column
+              {t("pipeline.position")}
               <input
                 type="number"
                 min="0"
@@ -215,9 +222,11 @@ export default function Pipeline() {
                 className="button secondary"
                 onClick={() => setMoveDeal(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
-              <button className="button primary">Move deal</button>
+              <button className="button primary">
+                {t("pipeline.moveDeal")}
+              </button>
             </div>
           </form>
         </Modal>

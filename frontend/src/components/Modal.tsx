@@ -1,4 +1,6 @@
 import { ReactNode, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import LocaleSelector from "./LocaleSelector";
 
 export default function Modal({
   title,
@@ -9,6 +11,7 @@ export default function Modal({
   children: ReactNode;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     panel.current?.focus();
@@ -29,9 +32,10 @@ export default function Modal({
       >
         <div className="modal-header">
           <h2>{title}</h2>
+          <LocaleSelector signedIn />
           <button
             className="icon-button"
-            aria-label="Close dialog"
+            aria-label={t("common.closeDialog")}
             onClick={onClose}
           >
             ×

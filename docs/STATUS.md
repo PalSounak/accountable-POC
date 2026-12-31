@@ -9,7 +9,13 @@ The plan has been audited against the complete MVP specification and expanded wi
 
 ## Implementation status
 
+### Planned
+
+- Review pending: fluent-speaker and release validation for English, Spain Spanish, and Japanese localization remain before release.
+
 ### Completed
+
+- Localization: English, Spain Spanish, and Japanese resources, locale-aware formatting, sign-in and user-menu selectors, and authenticated per-user preferences are implemented across the current MVP surfaces. Unit/API/browser proofs cover fallback, locale keys, preference isolation, and immediate switching.
 
 - Tooling: project-level Copilot CLI `reviewer` and `ui-check` agents provide read-only branch review and browser UI inspection with screenshots saved to the ignored `.playwright-mcp/` directory.
 

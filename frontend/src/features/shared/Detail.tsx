@@ -4,6 +4,7 @@ import { api } from "../../lib/api";
 import { formatMoney, formatPercent, normalizeWebsite } from "../../lib/format";
 import { formatDate } from "../../lib/date";
 import Modal from "../../components/Modal";
+import { useTranslation } from "react-i18next";
 
 type DetailProps = { kind: "organization" | "contact" | "deal" };
 type DetailLink = { id: number; name: string };
@@ -40,6 +41,7 @@ type DetailData = {
   updated_by_name?: string;
 };
 export default function Detail({ kind }: DetailProps) {
+  const { t } = useTranslation();
   const { id } = useParams();
   const [data, setData] = useState<DetailData>();
   const [activity, setActivity] = useState(false);
@@ -67,26 +69,31 @@ export default function Detail({ kind }: DetailProps) {
     load();
   };
   if (!data)
-    return <div className="loading-grid" aria-label="Loading details" />;
+    return <div className="loading-grid" aria-label={t("detail.loading")} />;
   return (
     <div className="page">
       <header className="page-header">
         <div>
           <Link className="back-link" to={`/${kind}s`}>
-            ← All {kind}s
+            ←{" "}
+            {t("detail.all", {
+              kind: t(
+                `navigation.${kind === "organization" ? "organizations" : kind === "contact" ? "contacts" : "deals"}`,
+              ),
+            })}
           </Link>
           <h1>{data.name}</h1>
         </div>
         {(kind === "contact" || kind === "deal") && (
           <button className="button primary" onClick={() => setActivity(true)}>
-            Log activity
+            {t("detail.logActivity")}
           </button>
         )}
       </header>
       {kind === "organization" && (
         <section className="detail-grid">
           <article className="panel summary-card">
-            <h2>Organization</h2>
+            <h2>{t("detail.organization")}</h2>
             {data.website && (
               <p>
                 <a
@@ -98,16 +105,20 @@ export default function Detail({ kind }: DetailProps) {
                 </a>
               </p>
             )}
-            <p>{data.industry || "Industry not set"}</p>
-            <p>{data.notes || "No notes"}</p>
+            <p>{data.industry || t("detail.industryNotSet")}</p>
+            <p>{data.notes || t("common.noNotes")}</p>
             <p className="attribution">
-              Added by {data.created_by_name || "Accountable"}
+              {t("detail.addedBy", {
+                name: data.created_by_name || t("app.accountable"),
+              })}
               <br />
-              Last changed by {data.updated_by_name || "Accountable"}
+              {t("detail.lastChangedBy", {
+                name: data.updated_by_name || t("app.accountable"),
+              })}
             </p>
           </article>
           <article className="panel">
-            <h2>Contacts</h2>
+            <h2>{t("common.contacts")}</h2>
             {data.contacts?.map((row) => (
               <Link
                 className="detail-link"
@@ -117,10 +128,12 @@ export default function Detail({ kind }: DetailProps) {
                 {row.name}
               </Link>
             ))}
-            {data.contacts?.length === 0 && <p>No linked contacts</p>}
+            {data.contacts?.length === 0 && (
+              <p>{t("detail.noLinkedContacts")}</p>
+            )}
           </article>
           <article className="panel">
-            <h2>Deals</h2>
+            <h2>{t("common.deals")}</h2>
             {data.deals?.map((row) => (
               <Link
                 className="detail-link"
@@ -130,17 +143,17 @@ export default function Detail({ kind }: DetailProps) {
                 {row.name}
               </Link>
             ))}
-            {data.deals?.length === 0 && <p>No linked deals</p>}
+            {data.deals?.length === 0 && <p>{t("detail.noLinkedDeals")}</p>}
           </article>
         </section>
       )}
       {kind === "contact" && (
         <section className="detail-grid">
           <article className="panel summary-card">
-            <h2>Contact</h2>
-            <p>{data.job_title || "Job title not set"}</p>
-            <p>{data.email || "Email not set"}</p>
-            <p>{data.phone || "Phone not set"}</p>
+            <h2>{t("detail.contact")}</h2>
+            <p>{data.job_title || t("detail.jobTitleNotSet")}</p>
+            <p>{data.email || t("detail.emailNotSet")}</p>
+            <p>{data.phone || t("detail.phoneNotSet")}</p>
             {data.organization && (
               <Link to={`/organizations/${data.organization.id}`}>
                 {data.organization.name}
@@ -148,41 +161,45 @@ export default function Detail({ kind }: DetailProps) {
             )}
             {data.status && (
               <span className={`badge ${data.status.toLowerCase()}`}>
-                {data.status}
+                {t(`enum.contactStatus.${data.status}`)}
               </span>
             )}
             <p className="attribution">
-              Added by {data.created_by_name || "Accountable"}
+              {t("detail.addedBy", {
+                name: data.created_by_name || t("app.accountable"),
+              })}
               <br />
-              Last changed by {data.updated_by_name || "Accountable"}
+              {t("detail.lastChangedBy", {
+                name: data.updated_by_name || t("app.accountable"),
+              })}
             </p>
           </article>
           <article className="panel timeline">
-            <h2>Timeline</h2>
+            <h2>{t("detail.timeline")}</h2>
             {data.timeline?.map((row) => (
               <div className="timeline-row" key={row.id}>
                 <time>{formatDate(row.happened_at?.slice(0, 10))}</time>
                 <strong>{row.description}</strong>
                 <span>
-                  {row.type}
-                  {row.done ? " · Done" : ""}
+                  {t(`enum.activityType.${row.type}`)}
+                  {row.done ? ` · ${t("common.done")}` : ""}
                   {row.created_by_name
-                    ? ` · Added by ${row.created_by_name}`
+                    ? ` · ${t("detail.addedBy", { name: row.created_by_name })}`
                     : ""}
                   {row.updated_by_name
-                    ? ` · Changed by ${row.updated_by_name}`
+                    ? ` · ${t("detail.changedBy", { name: row.updated_by_name })}`
                     : ""}
                 </span>
               </div>
             ))}
-            {data.timeline?.length === 0 && <p>No activity yet</p>}
+            {data.timeline?.length === 0 && <p>{t("detail.noActivity")}</p>}
           </article>
         </section>
       )}
       {kind === "deal" && (
         <section className="detail-grid">
           <article className="panel summary-card">
-            <h2>Deal</h2>
+            <h2>{t("detail.deal")}</h2>
             {data.organization && (
               <Link to={`/organizations/${data.organization.id}`}>
                 {data.organization.name}
@@ -195,12 +212,13 @@ export default function Detail({ kind }: DetailProps) {
                   {data.main_contact.name}
                 </Link>
               ) : (
-                "Not set"
+                t("common.notSet")
               )}
             </p>
             {data.value_usd !== undefined && data.probability !== undefined && (
               <p>
-                {data.stage} · {formatMoney(data.value_usd)} ·{" "}
+                {t(`enum.dealStage.${data.stage}`)} ·{" "}
+                {formatMoney(data.value_usd)} ·{" "}
                 {formatPercent(data.probability)}
               </p>
             )}
@@ -208,50 +226,64 @@ export default function Detail({ kind }: DetailProps) {
               {formatDate(data.actual_close_date || data.expected_close_date)}
             </p>
             <p className="attribution">
-              Added by {data.created_by_name || "Accountable"}
+              {t("detail.addedBy", {
+                name: data.created_by_name || t("app.accountable"),
+              })}
               <br />
-              Last changed by {data.updated_by_name || "Accountable"}
+              {t("detail.lastChangedBy", {
+                name: data.updated_by_name || t("app.accountable"),
+              })}
             </p>
           </article>
           <article className="panel timeline">
-            <h2>Timeline</h2>
+            <h2>{t("detail.timeline")}</h2>
             {data.timeline?.map((row) => (
               <div className="timeline-row" key={row.id}>
                 <time>{formatDate(row.happened_at?.slice(0, 10))}</time>
                 <strong>{row.description}</strong>
                 <span>
-                  {row.type}
-                  {row.done ? " · Done" : ""}
+                  {t(`enum.activityType.${row.type}`)}
+                  {row.done ? ` · ${t("common.done")}` : ""}
                   {row.created_by_name
-                    ? ` · Added by ${row.created_by_name}`
+                    ? ` · ${t("detail.addedBy", { name: row.created_by_name })}`
                     : ""}
                   {row.updated_by_name
-                    ? ` · Changed by ${row.updated_by_name}`
+                    ? ` · ${t("detail.changedBy", { name: row.updated_by_name })}`
                     : ""}
                 </span>
               </div>
             ))}
-            {data.timeline?.length === 0 && <p>No activity yet</p>}
+            {data.timeline?.length === 0 && <p>{t("detail.noActivity")}</p>}
           </article>
         </section>
       )}
       {activity && (
-        <Modal title="Log activity" onClose={() => setActivity(false)}>
+        <Modal
+          title={t("detail.logActivity")}
+          onClose={() => setActivity(false)}
+        >
           <form onSubmit={logActivity} className="form">
             <label>
-              Type
+              {t("detail.type")}
               <select name="type">
-                <option>Note</option>
-                <option>Call</option>
-                <option>Email</option>
+                <option value="Note">{t("enum.activityType.Note")}</option>
+                <option value="Call">{t("enum.activityType.Call")}</option>
+                <option value="Email">{t("enum.activityType.Email")}</option>
               </select>
             </label>
             <label>
-              Description <b>*</b>
-              <textarea name="description" required />
+              {t("detail.description")} <b>*</b>
+              <textarea
+                name="description"
+                required
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && event.nativeEvent.isComposing)
+                    event.preventDefault();
+                }}
+              />
             </label>
             <label>
-              Happened at date
+              {t("detail.happenedAt")}
               <input
                 name="happened_at"
                 type="date"
@@ -260,16 +292,16 @@ export default function Detail({ kind }: DetailProps) {
               />
             </label>
             <label>
-              Time
+              {t("detail.time")}
               <input name="happened_time" type="time" defaultValue="12:00" />
             </label>
             <label>
-              Follow-up date
+              {t("detail.followUpDate")}
               <input name="follow_up_date" type="date" />
             </label>
             <label className="checkbox">
               <input name="done" type="checkbox" />
-              Mark done
+              {t("detail.markDone")}
             </label>
             <div className="modal-actions">
               <button
@@ -277,9 +309,11 @@ export default function Detail({ kind }: DetailProps) {
                 className="button secondary"
                 onClick={() => setActivity(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
-              <button className="button primary">Save activity</button>
+              <button className="button primary">
+                {t("detail.saveActivity")}
+              </button>
             </div>
           </form>
         </Modal>

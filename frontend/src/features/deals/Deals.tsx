@@ -6,6 +6,7 @@ import { formatMoney, formatPercent } from "../../lib/format";
 import { formatDate } from "../../lib/date";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import { useTranslation } from "react-i18next";
 
 type Deal = {
   id: number;
@@ -22,6 +23,7 @@ type Deal = {
   main_contact?: { id: number; name: string };
 };
 export default function Deals() {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Deal[]>([]);
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Deal | null | "new">(null);
@@ -96,8 +98,8 @@ export default function Deals() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Deals</h1>
-          <p>Potential sales and commitments</p>
+          <h1>{t("deals.title")}</h1>
+          <p>{t("deals.subtitle")}</p>
         </div>
         <button
           className="button primary"
@@ -107,31 +109,31 @@ export default function Deals() {
           }}
         >
           <Plus size={17} />
-          Add deal
+          {t("deals.add")}
         </button>
       </header>
       <div className="toolbar">
         <input
           className="search"
-          aria-label="Search deals"
+          aria-label={t("deals.title")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search deals…"
+          placeholder={t("deals.searchPlaceholder")}
         />
       </div>
       <div className="table-panel">
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Organization</th>
-              <th>Main contact</th>
-              <th>Stage</th>
-              <th>Value</th>
-              <th>Probability</th>
-              <th>Close date</th>
+              <th>{t("common.name")}</th>
+              <th>{t("common.organization")}</th>
+              <th>{t("deals.mainContact")}</th>
+              <th>{t("common.stage")}</th>
+              <th>{t("common.value")}</th>
+              <th>{t("common.probability")}</th>
+              <th>{t("common.closeDate")}</th>
               <th>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("common.actions")}</span>
               </th>
             </tr>
           </thead>
@@ -140,13 +142,15 @@ export default function Deals() {
               <tr key={row.id} className={row.late ? "late-row" : ""}>
                 <td>
                   <Link to={`/deals/${row.id}`}>{row.name}</Link>
-                  {row.late && <span className="late-label">Late</span>}
+                  {row.late && (
+                    <span className="late-label">{t("common.late")}</span>
+                  )}
                 </td>
                 <td>{row.organization?.name || "—"}</td>
                 <td>{row.main_contact?.name || "—"}</td>
                 <td>
                   <span className={`badge stage-${row.stage.toLowerCase()}`}>
-                    {row.stage}
+                    {t(`enum.dealStage.${row.stage}`)}
                   </span>
                 </td>
                 <td>{formatMoney(row.value_usd)}</td>
@@ -156,13 +160,13 @@ export default function Deals() {
                 </td>
                 <td className="row-actions">
                   <button
-                    aria-label={`Edit ${row.name}`}
+                    aria-label={t("common.editAction", { name: row.name })}
                     onClick={() => setEditing(row)}
                   >
                     <Pencil size={16} />
                   </button>
                   <button
-                    aria-label={`Delete ${row.name}`}
+                    aria-label={t("common.deleteAction", { name: row.name })}
                     onClick={() => {
                       setConflicts(undefined);
                       setDeleting(row);
@@ -178,12 +182,12 @@ export default function Deals() {
       </div>
       {editing && (
         <Modal
-          title={editing === "new" ? "Add deal" : "Edit deal"}
+          title={editing === "new" ? t("deals.add") : t("deals.edit")}
           onClose={() => setEditing(null)}
         >
           <form onSubmit={save} className="form">
             <label>
-              Name <b>*</b>
+              {t("common.name")} <b>*</b>
               <input
                 name="name"
                 required
@@ -191,7 +195,7 @@ export default function Deals() {
               />
             </label>
             <label>
-              Organization
+              {t("common.organization")}
               <select
                 name="organization_id"
                 required
@@ -201,7 +205,7 @@ export default function Deals() {
                 onChange={(e) => setFormOrg(Number(e.target.value))}
               >
                 <option value="" disabled>
-                  Select organization
+                  {t("deals.selectOrganization")}
                 </option>
                 {organizations.map((org) => (
                   <option key={org.id} value={org.id}>
@@ -211,7 +215,7 @@ export default function Deals() {
               </select>
             </label>
             <label>
-              Main contact
+              {t("deals.mainContact")}
               <select
                 name="main_contact_id"
                 required
@@ -220,7 +224,7 @@ export default function Deals() {
                 }
               >
                 <option value="" disabled>
-                  Select contact
+                  {t("deals.selectContact")}
                 </option>
                 {contacts
                   .filter((c) =>
@@ -234,21 +238,27 @@ export default function Deals() {
               </select>
             </label>
             <label>
-              Stage
+              {t("common.stage")}
               <select
                 name="stage"
                 defaultValue={editing === "new" ? "New" : editing.stage}
               >
-                <option>New</option>
-                <option>Qualified</option>
-                <option>Proposal</option>
-                <option>Negotiation</option>
-                <option>Won</option>
-                <option>Lost</option>
+                {[
+                  "New",
+                  "Qualified",
+                  "Proposal",
+                  "Negotiation",
+                  "Won",
+                  "Lost",
+                ].map((stage) => (
+                  <option key={stage} value={stage}>
+                    {t(`enum.dealStage.${stage}`)}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Value (USD)
+              {t("deals.valueUsd")}
               <input
                 name="value_usd"
                 type="number"
@@ -258,7 +268,7 @@ export default function Deals() {
               />
             </label>
             <label>
-              Probability
+              {t("common.probability")}
               <select
                 name="probability"
                 defaultValue={
@@ -273,7 +283,7 @@ export default function Deals() {
               </select>
             </label>
             <label>
-              Expected close date
+              {t("deals.expectedCloseDate")}
               <input
                 name="expected_close_date"
                 type="date"
@@ -283,7 +293,7 @@ export default function Deals() {
               />
             </label>
             <label>
-              Actual close date
+              {t("deals.actualCloseDate")}
               <input
                 name="actual_close_date"
                 type="date"
@@ -298,9 +308,9 @@ export default function Deals() {
                 className="button secondary"
                 onClick={() => setEditing(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
-              <button className="button primary">Save</button>
+              <button className="button primary">{t("common.save")}</button>
             </div>
           </form>
         </Modal>

@@ -118,3 +118,11 @@ def run_migrations(db_engine: Engine) -> None:
                 for statement in migration.read_text().split(";"):
                     if statement.strip():
                         conn.execute(text(statement))
+                preference_migration = (
+                    Path(__file__).resolve().parent
+                    / "migrations"
+                    / "0002_user_preferences.sql"
+                )
+                for statement in preference_migration.read_text().split(";"):
+                    if statement.strip():
+                        conn.execute(text(statement))

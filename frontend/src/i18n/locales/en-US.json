@@ -1,0 +1,195 @@
+{
+  "app": {
+    "accountable": "Accountable",
+    "sharedCrm": "Shared CRM",
+    "primaryNavigation": "Primary",
+    "searchRecords": "Search all records",
+    "searchPlaceholder": "Search organizations, contacts, deals",
+    "noResults": "No results",
+    "theme": "Theme",
+    "language": "Language",
+    "signOut": "Sign out",
+    "openMenu": "Open menu for {{name}}",
+    "loading": "Loading"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "organizations": "Organizations",
+    "contacts": "Contacts",
+    "deals": "Deals",
+    "pipeline": "Pipeline"
+  },
+  "auth": {
+    "signInTitle": "Sign in to Accountable",
+    "chooseTeammate": "Choose a teammate for this local session.",
+    "continueAs": "Continue as {{name}}",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "unableToSignIn": "Unable to sign in",
+    "unableToLoadConfig": "Unable to load sign-in configuration.",
+    "invalidCredentials": "Invalid email or password",
+    "supabaseUnavailable": "Supabase authentication is unavailable"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "locale": {
+    "en-US": "English",
+    "es-ES": "Español",
+    "ja-JP": "日本語"
+  },
+  "common": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "closeDialog": "Close dialog",
+    "name": "Name",
+    "website": "Website",
+    "industry": "Industry",
+    "contacts": "Contacts",
+    "deals": "Deals",
+    "organization": "Organization",
+    "contact": "Contact",
+    "deal": "Deal",
+    "activity": "Activity",
+    "activities": "Activities",
+    "status": "Status",
+    "stage": "Stage",
+    "value": "Value",
+    "probability": "Probability",
+    "closeDate": "Close date",
+    "actions": "Actions",
+    "notes": "Notes",
+    "email": "Email",
+    "phone": "Phone",
+    "jobTitle": "Job title",
+    "notSet": "Not set",
+    "noNotes": "No notes",
+    "late": "Late",
+    "done": "Done",
+    "addAction": "Add {{name}}",
+    "editAction": "Edit {{name}}",
+    "deleteAction": "Delete {{name}}",
+    "moveAction": "Move {{name}}",
+    "searchAction": "Search {{name}}"
+  },
+  "organizations": {
+    "title": "Organizations",
+    "subtitle": "Companies you do business with",
+    "searchPlaceholder": "Search organizations…",
+    "add": "Add organization",
+    "edit": "Edit organization",
+    "empty": "No organizations found"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "People in your accounts",
+    "searchPlaceholder": "Search contacts…",
+    "add": "Add contact",
+    "edit": "Edit contact",
+    "filterStatus": "Filter by status",
+    "noOrganization": "No organization"
+  },
+  "deals": {
+    "title": "Deals",
+    "subtitle": "Potential sales and commitments",
+    "searchPlaceholder": "Search deals…",
+    "add": "Add deal",
+    "edit": "Edit deal",
+    "selectOrganization": "Select organization",
+    "selectContact": "Select contact",
+    "mainContact": "Main contact",
+    "valueUsd": "Value (USD)",
+    "expectedCloseDate": "Expected close date",
+    "actualCloseDate": "Actual close date"
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "openSummary": "{{count}} open deals · {{value}} · {{expected}} expected",
+    "noOrganization": "No organization",
+    "noContact": "No contact",
+    "expected": "{{value}} expected",
+    "closed": "{{count}} closed",
+    "moveDeal": "Move deal",
+    "moveTitle": "Move {{name}}",
+    "position": "Position in column"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Sales overview for the past 12 months",
+    "wonRevenue": "Won revenue",
+    "wonRevenueAria": "Won revenue: {{value}} over 12 months",
+    "closedDeals": "Closed deals",
+    "pipelineFunnel": "Pipeline funnel",
+    "openPipeline": "Open pipeline",
+    "openDeals": "open deals",
+    "recentActivity": "Recent activity",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "noUpcoming": "No upcoming follow-ups",
+    "noOverdue": "No overdue follow-ups",
+    "won": "Won",
+    "lost": "Lost",
+    "expected": "expected",
+    "funnelAria": "Open pipeline stage funnel"
+  },
+  "detail": {
+    "all": "All {{kind}}",
+    "organization": "Organization",
+    "contact": "Contact",
+    "deal": "Deal",
+    "industryNotSet": "Industry not set",
+    "jobTitleNotSet": "Job title not set",
+    "emailNotSet": "Email not set",
+    "phoneNotSet": "Phone not set",
+    "noLinkedContacts": "No linked contacts",
+    "noLinkedDeals": "No linked deals",
+    "timeline": "Timeline",
+    "noActivity": "No activity yet",
+    "addedBy": "Added by {{name}}",
+    "lastChangedBy": "Last changed by {{name}}",
+    "changedBy": "Changed by {{name}}",
+    "logActivity": "Log activity",
+    "saveActivity": "Save activity",
+    "type": "Type",
+    "description": "Description",
+    "happenedAt": "Happened at date",
+    "time": "Time",
+    "followUpDate": "Follow-up date",
+    "markDone": "Mark done",
+    "loading": "Loading details"
+  },
+  "enum": {
+    "contactStatus": {
+      "All": "All",
+      "Lead": "Lead",
+      "Qualified": "Qualified",
+      "Customer": "Customer"
+    },
+    "dealStage": {
+      "New": "New",
+      "Qualified": "Qualified",
+      "Proposal": "Proposal",
+      "Negotiation": "Negotiation",
+      "Won": "Won",
+      "Lost": "Lost"
+    },
+    "activityType": {
+      "Note": "Note",
+      "Call": "Call",
+      "Email": "Email"
+    }
+  },
+  "confirm": {
+    "deleteTitle": "Delete {{name}}?",
+    "deleteHint": "This record can be deleted only if it has no linked records."
+  },
+  "format": {
+    "notSet": "Not set"
+  }
+}

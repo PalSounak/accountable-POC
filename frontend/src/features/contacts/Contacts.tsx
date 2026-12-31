@@ -4,6 +4,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { api, getConflictMap, type ConflictMap } from "../../lib/api";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import { useTranslation } from "react-i18next";
 
 type Contact = {
   id: number;
@@ -16,6 +17,7 @@ type Contact = {
   organization?: { id: number; name: string };
 };
 export default function Contacts() {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
@@ -80,44 +82,44 @@ export default function Contacts() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Contacts</h1>
-          <p>People in your accounts</p>
+          <h1>{t("contacts.title")}</h1>
+          <p>{t("contacts.subtitle")}</p>
         </div>
         <button className="button primary" onClick={() => setEditing("new")}>
           <Plus size={17} />
-          Add contact
+          {t("contacts.add")}
         </button>
       </header>
       <div className="toolbar">
         <input
           className="search"
-          aria-label="Search contacts"
+          aria-label={t("contacts.title")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search contacts…"
+          placeholder={t("contacts.searchPlaceholder")}
         />
         <select
-          aria-label="Filter by status"
+          aria-label={t("contacts.filterStatus")}
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          <option>All</option>
-          <option>Lead</option>
-          <option>Qualified</option>
-          <option>Customer</option>
+          <option value="All">{t("enum.contactStatus.All")}</option>
+          <option value="Lead">{t("enum.contactStatus.Lead")}</option>
+          <option value="Qualified">{t("enum.contactStatus.Qualified")}</option>
+          <option value="Customer">{t("enum.contactStatus.Customer")}</option>
         </select>
       </div>
       <div className="table-panel">
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Organization</th>
-              <th>Status</th>
+              <th>{t("common.name")}</th>
+              <th>{t("common.email")}</th>
+              <th>{t("common.phone")}</th>
+              <th>{t("common.organization")}</th>
+              <th>{t("common.status")}</th>
               <th>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("common.actions")}</span>
               </th>
             </tr>
           </thead>
@@ -132,18 +134,18 @@ export default function Contacts() {
                 <td>{row.organization?.name || "—"}</td>
                 <td>
                   <span className={`badge ${row.status.toLowerCase()}`}>
-                    {row.status}
+                    {t(`enum.contactStatus.${row.status}`)}
                   </span>
                 </td>
                 <td className="row-actions">
                   <button
-                    aria-label={`Edit ${row.name}`}
+                    aria-label={t("common.editAction", { name: row.name })}
                     onClick={() => setEditing(row)}
                   >
                     <Pencil size={16} />
                   </button>
                   <button
-                    aria-label={`Delete ${row.name}`}
+                    aria-label={t("common.deleteAction", { name: row.name })}
                     onClick={() => {
                       setConflicts(undefined);
                       setDeleting(row);
@@ -159,12 +161,12 @@ export default function Contacts() {
       </div>
       {editing && (
         <Modal
-          title={editing === "new" ? "Add contact" : "Edit contact"}
+          title={editing === "new" ? t("contacts.add") : t("contacts.edit")}
           onClose={() => setEditing(null)}
         >
           <form onSubmit={save} className="form">
             <label>
-              Name <b>*</b>
+              {t("common.name")} <b>*</b>
               <input
                 name="name"
                 required
@@ -172,7 +174,7 @@ export default function Contacts() {
               />
             </label>
             <label>
-              Email
+              {t("common.email")}
               <input
                 name="email"
                 type="email"
@@ -180,14 +182,14 @@ export default function Contacts() {
               />
             </label>
             <label>
-              Phone
+              {t("common.phone")}
               <input
                 name="phone"
                 defaultValue={editing === "new" ? "" : (editing.phone ?? "")}
               />
             </label>
             <label>
-              Job title
+              {t("common.jobTitle")}
               <input
                 name="job_title"
                 defaultValue={
@@ -196,14 +198,14 @@ export default function Contacts() {
               />
             </label>
             <label>
-              Organization
+              {t("common.organization")}
               <select
                 name="organization_id"
                 defaultValue={
                   editing === "new" ? "" : String(editing.organization_id ?? "")
                 }
               >
-                <option value="">No organization</option>
+                <option value="">{t("contacts.noOrganization")}</option>
                 {organizations.map((org) => (
                   <option key={org.id} value={org.id}>
                     {org.name}
@@ -212,14 +214,18 @@ export default function Contacts() {
               </select>
             </label>
             <label>
-              Status
+              {t("common.status")}
               <select
                 name="status"
                 defaultValue={editing === "new" ? "Lead" : editing.status}
               >
-                <option>Lead</option>
-                <option>Qualified</option>
-                <option>Customer</option>
+                <option value="Lead">{t("enum.contactStatus.Lead")}</option>
+                <option value="Qualified">
+                  {t("enum.contactStatus.Qualified")}
+                </option>
+                <option value="Customer">
+                  {t("enum.contactStatus.Customer")}
+                </option>
               </select>
             </label>
             <div className="modal-actions">
@@ -228,9 +234,9 @@ export default function Contacts() {
                 className="button secondary"
                 onClick={() => setEditing(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
-              <button className="button primary">Save</button>
+              <button className="button primary">{t("common.save")}</button>
             </div>
           </form>
         </Modal>

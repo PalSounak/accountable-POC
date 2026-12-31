@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { api, getConflictMap, type ConflictMap } from "../../lib/api";
-import { normalizeWebsite } from "../../lib/format";
+import { formatNumber, normalizeWebsite } from "../../lib/format";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import { useTranslation } from "react-i18next";
 
 type Organization = {
   id: number;
@@ -16,6 +17,7 @@ type Organization = {
   deal_count: number;
 };
 export default function Organizations() {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Organization[]>([]);
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Organization | null | "new">(null);
@@ -69,34 +71,34 @@ export default function Organizations() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Organizations</h1>
-          <p>Companies you do business with</p>
+          <h1>{t("organizations.title")}</h1>
+          <p>{t("organizations.subtitle")}</p>
         </div>
         <button className="button primary" onClick={() => setEditing("new")}>
           <Plus size={17} />
-          Add organization
+          {t("organizations.add")}
         </button>
       </header>
       <div className="toolbar">
         <input
           className="search"
-          aria-label="Search organizations"
+          aria-label={t("organizations.title")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search organizations…"
+          placeholder={t("organizations.searchPlaceholder")}
         />
       </div>
       <div className="table-panel">
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Website</th>
-              <th>Industry</th>
-              <th>Contacts</th>
-              <th>Deals</th>
+              <th>{t("common.name")}</th>
+              <th>{t("common.website")}</th>
+              <th>{t("common.industry")}</th>
+              <th>{t("common.contacts")}</th>
+              <th>{t("common.deals")}</th>
               <th>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("common.actions")}</span>
               </th>
             </tr>
           </thead>
@@ -120,17 +122,17 @@ export default function Organizations() {
                   )}
                 </td>
                 <td>{row.industry ?? "—"}</td>
-                <td>{row.contact_count}</td>
-                <td>{row.deal_count}</td>
+                <td>{formatNumber(row.contact_count)}</td>
+                <td>{formatNumber(row.deal_count)}</td>
                 <td className="row-actions">
                   <button
-                    aria-label={`Edit ${row.name}`}
+                    aria-label={t("common.editAction", { name: row.name })}
                     onClick={() => setEditing(row)}
                   >
                     <Pencil size={16} />
                   </button>
                   <button
-                    aria-label={`Delete ${row.name}`}
+                    aria-label={t("common.deleteAction", { name: row.name })}
                     onClick={() => {
                       setConflicts(undefined);
                       setDeleting(row);
@@ -145,24 +147,26 @@ export default function Organizations() {
         </table>
         {rows.length === 0 && (
           <div className="empty-state">
-            <strong>No organizations found</strong>
+            <strong>{t("organizations.empty")}</strong>
             <button
               className="button primary"
               onClick={() => setEditing("new")}
             >
-              Add organization
+              {t("organizations.add")}
             </button>
           </div>
         )}
       </div>
       {editing && (
         <Modal
-          title={editing === "new" ? "Add organization" : "Edit organization"}
+          title={
+            editing === "new" ? t("organizations.add") : t("organizations.edit")
+          }
           onClose={() => setEditing(null)}
         >
           <form onSubmit={save} className="form">
             <label>
-              Name <b>*</b>
+              {t("common.name")} <b>*</b>
               <input
                 name="name"
                 required
@@ -170,21 +174,21 @@ export default function Organizations() {
               />
             </label>
             <label>
-              Website
+              {t("common.website")}
               <input
                 name="website"
                 defaultValue={editing === "new" ? "" : (editing.website ?? "")}
               />
             </label>
             <label>
-              Industry
+              {t("common.industry")}
               <input
                 name="industry"
                 defaultValue={editing === "new" ? "" : (editing.industry ?? "")}
               />
             </label>
             <label>
-              Notes
+              {t("common.notes")}
               <textarea
                 name="notes"
                 defaultValue={editing === "new" ? "" : (editing.notes ?? "")}
@@ -196,9 +200,9 @@ export default function Organizations() {
                 className="button secondary"
                 onClick={() => setEditing(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
-              <button className="button primary">Save</button>
+              <button className="button primary">{t("common.save")}</button>
             </div>
           </form>
         </Modal>

@@ -21,6 +21,7 @@ The app uses Supabase Auth and Supabase Postgres. Using the app requires an inte
 - Activity and follow-up timelines
 - Drag-and-drop sales pipeline
 - Light, dark, and system theme modes
+- Localization requirements for English (`en-US`), Spain Spanish (`es-ES`), and Japanese (`ja-JP`); see [localization](localization.md)
 - Render web deployment
 - Responsive desktop, tablet, and phone layouts
 - Automated unit, integration, and browser tests

@@ -17,6 +17,7 @@ from backend.app.routes import (
     dashboard,
     deals,
     organizations,
+    preferences,
     reset,
     search,
 )
@@ -58,6 +59,7 @@ app.include_router(activities.router, dependencies=protected_dependencies)
 app.include_router(dashboard.router, dependencies=protected_dependencies)
 app.include_router(reset.router, dependencies=protected_dependencies)
 app.include_router(search.router, dependencies=protected_dependencies)
+app.include_router(preferences.router, dependencies=protected_dependencies)
 
 
 @app.api_route(

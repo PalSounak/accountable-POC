@@ -1,5 +1,7 @@
 :root {
-  font-family: "Instrument Sans", sans-serif;
+  font-family:
+    "Instrument Sans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo",
+    sans-serif;
   --page: #f0f4f5;
   --panel: #ffffff;
   --ink: #073b4c;
@@ -331,6 +333,24 @@ textarea:focus-visible {
   background: var(--control-secondary);
   font-weight: 700;
 }
+.locale-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  color: var(--muted);
+  text-align: left;
+  font-size: 12px;
+}
+.locale-selector select {
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: var(--control-secondary);
+  color: var(--ink);
+  padding: 8px;
+}
 .sign-in-page {
   min-height: 100vh;
   display: grid;
@@ -634,6 +654,7 @@ textarea:focus-visible {
 }
 .table-panel {
   overflow: auto;
+  contain: paint;
 }
 .table-panel table {
   width: 100%;
@@ -755,9 +776,23 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 .modal-header h2 {
   margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+.modal-header .locale-selector {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  white-space: nowrap;
+}
+.modal-header .locale-selector select {
+  width: auto;
+  min-height: 36px;
 }
 .icon-button {
   width: 36px;
@@ -1143,6 +1178,7 @@ textarea:focus-visible {
   .page-header {
     align-items: flex-start;
     gap: 12px;
+    flex-wrap: wrap;
   }
   .page-header h1 {
     font-size: 26px;

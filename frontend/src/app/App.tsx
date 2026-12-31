@@ -14,16 +14,23 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { api } from "../lib/api";
 import SignIn from "../features/auth/SignIn";
+import { useTranslation } from "react-i18next";
+import LocaleSelector from "../components/LocaleSelector";
 
 const navigation = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/organizations", label: "Organizations", icon: Building2 },
-  { to: "/contacts", label: "Contacts", icon: Users },
-  { to: "/deals", label: "Deals", icon: Handshake },
-  { to: "/pipeline", label: "Pipeline", icon: Columns3 },
+  { to: "/dashboard", labelKey: "navigation.dashboard", icon: LayoutDashboard },
+  {
+    to: "/organizations",
+    labelKey: "navigation.organizations",
+    icon: Building2,
+  },
+  { to: "/contacts", labelKey: "navigation.contacts", icon: Users },
+  { to: "/deals", labelKey: "navigation.deals", icon: Handshake },
+  { to: "/pipeline", labelKey: "navigation.pipeline", icon: Columns3 },
 ];
 
 export default function App() {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(
@@ -72,8 +79,8 @@ export default function App() {
           <span className="brand-mark">A</span>
           <span>Accountable</span>
         </div>
-        <nav aria-label="Primary">
-          {navigation.map(({ to, label, icon: Icon }) => (
+        <nav aria-label={t("app.primaryNavigation")}>
+          {navigation.map(({ to, labelKey, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -82,12 +89,12 @@ export default function App() {
               }
             >
               <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(labelKey)}</span>
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-footer">
-          <strong>Shared CRM</strong>
+          <strong>{t("app.sharedCrm")}</strong>
           <span>{user.name}</span>
         </div>
       </aside>
@@ -96,15 +103,15 @@ export default function App() {
           <div className="global-search">
             <Search size={16} aria-hidden="true" />
             <input
-              aria-label="Search all records"
+              aria-label={t("app.searchRecords")}
               value={search}
               onChange={(event) => void updateSearch(event.target.value)}
-              placeholder="Search organizations, contacts, deals"
+              placeholder={t("app.searchPlaceholder")}
             />
             {search && (
               <div className="search-results">
                 {results.length === 0 ? (
-                  <span>No results</span>
+                  <span>{t("app.noResults")}</span>
                 ) : (
                   results.map((result) => (
                     <button
@@ -117,7 +124,7 @@ export default function App() {
                       }}
                     >
                       <strong>{result.name}</strong>
-                      <span>{result.kind}</span>
+                      <span>{t(`common.${result.kind}`)}</span>
                     </button>
                   ))
                 )}
@@ -130,7 +137,7 @@ export default function App() {
               className="initials-button"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              aria-label={`Open menu for ${user.name}`}
+              aria-label={t("app.openMenu", { name: user.name })}
               onClick={() => setMenuOpen((open) => !open)}
             >
               {initials}
@@ -138,7 +145,7 @@ export default function App() {
             {menuOpen && (
               <div className="user-menu-panel" role="menu">
                 <strong>{user.name}</strong>
-                <span>Theme</span>
+                <span>{t("app.theme")}</span>
                 {(["light", "dark", "system"] as ThemeChoice[]).map(
                   (choice) => (
                     <button
@@ -148,10 +155,11 @@ export default function App() {
                       key={choice}
                       onClick={() => chooseTheme(choice)}
                     >
-                      {choice[0].toUpperCase() + choice.slice(1)}
+                      {t(`theme.${choice}`)}
                     </button>
                   ),
                 )}
+                <LocaleSelector signedIn />
                 <button
                   type="button"
                   role="menuitem"
@@ -160,7 +168,7 @@ export default function App() {
                     signOut();
                   }}
                 >
-                  Sign out
+                  {t("app.signOut")}
                 </button>
               </div>
             )}

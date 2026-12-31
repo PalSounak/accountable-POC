@@ -280,3 +280,29 @@ def test_sqlite_pragmas_are_only_registered_for_sqlite_engines():
     finally:
         sqlite_engine.dispose()
         postgres_engine.dispose()
+
+
+def test_locale_preferences_require_authentication_and_isolate_users():
+    unauthenticated = TestClient(app)
+    assert unauthenticated.get("/api/preferences").status_code == 401
+
+    alex = TestClient(
+        app,
+        headers={"Authorization": "Bearer test:alex-rivera:Alex Rivera"},
+    )
+    jordan = TestClient(
+        app,
+        headers={"Authorization": "Bearer test:jordan-kim:Jordan Kim"},
+    )
+
+    assert alex.get("/api/preferences").json()["locale"] is None
+    assert alex.put("/api/preferences", json={"locale": "es-ES"}).status_code == 200
+    assert jordan.get("/api/preferences").json()["locale"] is None
+    assert jordan.put("/api/preferences", json={"locale": "ja-JP"}).status_code == 200
+    assert alex.get("/api/preferences").json()["locale"] == "es-ES"
+    assert jordan.get("/api/preferences").json()["locale"] == "ja-JP"
+
+
+def test_locale_preferences_reject_unsupported_locale():
+    response = client.put("/api/preferences", json={"locale": "fr-FR"})
+    assert response.status_code == 422

@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { loadProfileLocale } from "./preferences";
 
 export type AuthUser = {
   id: string;
@@ -56,6 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<AuthConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    if (user) void loadProfileLocale();
+  }, [user]);
 
   useEffect(() => {
     let active = true;

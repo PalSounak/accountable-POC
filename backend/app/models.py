@@ -96,3 +96,11 @@ activities = Table(
         "(contact_id IS NULL) <> (deal_id IS NULL)", name="exactly_one_activity_record"
     ),
 )
+
+user_preferences = Table(
+    "user_preferences",
+    metadata,
+    Column("user_id", String, primary_key=True),
+    Column("locale", String, nullable=False),
+    CheckConstraint("locale in ('en-US','es-ES','ja-JP')"),
+)

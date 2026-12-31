@@ -8,10 +8,23 @@ test.beforeAll(async ({ request }) => {
       Authorization: "Bearer test:alex-rivera:Alex Rivera",
     },
   });
+  await request.put(`http://127.0.0.1:${apiPort}/api/preferences`, {
+    headers: {
+      Authorization: "Bearer test:alex-rivera:Alex Rivera",
+    },
+    data: { locale: "en-US" },
+  });
 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, request }) => {
+  await request.put(`http://127.0.0.1:${apiPort}/api/preferences`, {
+    headers: {
+      Authorization: "Bearer test:alex-rivera:Alex Rivera",
+    },
+    data: { locale: "en-US" },
+  });
   await page.addInitScript(() => {
+    window.localStorage.setItem("accountable-locale", "en-US");
     sessionStorage.setItem(
       "accountable-test-session",
       JSON.stringify({
@@ -41,7 +54,7 @@ test("contacts status filter and detail navigation work", async ({ page }) => {
   await page.locator("table tbody a").first().click();
   await expect(page.locator(".detail-grid")).toBeVisible();
   await expect(page.getByText(/Added by /).first()).toBeVisible();
-  await expect(page.getByText(/Changed by /).first()).toBeVisible();
+  await expect(page.getByText(/Last changed by /).first()).toBeVisible();
 });
 
 test("global search finds organizations, contacts, and deals", async ({
@@ -55,6 +68,141 @@ test("global search finds organizations, contacts, and deals", async ({
   await expect(page.getByText("Ava Morgan").first()).toBeVisible();
   await search.fill("annual platform");
   await expect(page.getByText("Annual platform renewal").first()).toBeVisible();
+});
+
+test("language selection updates immediately and persists across sessions", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => window.localStorage.removeItem("accountable-locale"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Open menu for Alex Rivera" })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Language" })
+    .selectOption("es-ES");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es-ES");
+  await expect(page.getByRole("heading", { name: "Panel" })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es-ES");
+
+  await page
+    .getByRole("button", { name: "Abrir menú de Alex Rivera" })
+    .click();
+  const preferenceSaved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/preferences") &&
+      response.request().method() === "PUT",
+  );
+  await page
+    .getByRole("combobox", { name: "Idioma" })
+    .selectOption("ja-JP");
+  await preferenceSaved;
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja-JP");
+  await expect(
+    page.getByRole("heading", { name: "ダッシュボード" }),
+  ).toBeVisible();
+
+  const secondDevice = await browser.newContext();
+  try {
+    const secondPage = await secondDevice.newPage();
+    await secondPage.goto("/");
+    await secondPage.evaluate(() => {
+      localStorage.setItem("accountable-locale", "en-US");
+      sessionStorage.setItem(
+        "accountable-test-session",
+        JSON.stringify({
+          id: "alex-rivera",
+          name: "Alex Rivera",
+          email: "alex@example.com",
+        }),
+      );
+    });
+    await secondPage.reload();
+    await expect(secondPage.locator("html")).toHaveAttribute("lang", "ja-JP");
+    await expect(
+      secondPage.getByRole("heading", { name: "ダッシュボード" }),
+    ).toBeVisible();
+  } finally {
+    await secondDevice.close();
+  }
+
+  await page.getByRole("menuitem", { name: "サインアウト" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Accountableにサインイン" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Alex Riveraとして続行" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "ダッシュボード" }),
+  ).toBeVisible();
+});
+
+test("pre-sign-in locale survives login when no profile choice exists", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ locale: "ja-JP" });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+    await expect(
+      page.getByRole("heading", { name: "Sign in to Accountable" }),
+    ).toBeVisible();
+    const localeSelector = page.getByLabel("Language");
+    await localeSelector.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es-ES");
+    await page.getByRole("button", { name: "Continuar como Jordan Kim" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "es-ES");
+    await expect(page.getByRole("heading", { name: "Panel" })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("language switching preserves a half-filled form and page context", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto("/contacts");
+  const statusFilter = page.locator(".toolbar select");
+  await statusFilter.selectOption("Customer");
+  await page.getByRole("button", { name: "Add contact" }).click();
+  const nameInput = page.locator('input[name="name"]');
+  await nameInput.fill("Unsaved localization check");
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const scrollBeforeSwitch = await page.evaluate(() => window.scrollY);
+
+  const dialog = page.getByRole("dialog");
+  const localeSelector = dialog.locator(".locale-selector select");
+  await localeSelector.selectOption("es-ES");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es-ES");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Añadir contacto" })).toBeVisible();
+  await expect(nameInput).toHaveValue("Unsaved localization check");
+  await expect(statusFilter).toHaveValue("Customer");
+  expect(new URL(page.url()).pathname).toBe("/contacts");
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforeSwitch);
+
+  await localeSelector.selectOption("ja-JP");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja-JP");
+  await expect(dialog.getByRole("heading", { name: "連絡先を追加" })).toBeVisible();
+  await expect(nameInput).toHaveValue("Unsaved localization check");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(true);
 });
 
 test("sign-out returns to the sign-in screen", async ({ page }) => {

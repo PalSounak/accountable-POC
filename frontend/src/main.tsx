@@ -5,6 +5,7 @@ import App from "./app/App";
 import { initializeTheme } from "./lib/theme";
 import "./styles/global.css";
 import { AuthProvider } from "./lib/auth";
+import "./i18n/i18n";
 
 initializeTheme();
 
